@@ -12,14 +12,22 @@ import Reports from "./pages/reports/Reports";
 import Ia from "./pages/ia/Ia";
 import Whatsapp from "./pages/whatsapp/Whatsapp";
 import Settings from "./pages/settings/Settings";
+import Deliveries from "./pages/deliveries/Deliveries";
+
+import LandingPage from "./landingpage/pages/LandingPage";
 
 // Super Admin
 import DashboardSuperAdmin from "./superadmfront/pages/SuperAdm";
+
 
 // Vitrine
 import Home from "./storyfront/pages/vitrine/Home";
 import Cart from "./storyfront/pages/cart/Cart";
 import { CartProvider } from "./storyfront/context/CardContext";
+import ProductDetails from "./storyfront/pages/produto/ProductDetails";
+import Help from "./storyfront/pages/help/Help";
+import About from "./storyfront/pages/about/About";
+import Finalizar from "./storyfront/pages/finalizar/Finalizar";
 
 function App() {
     return (
@@ -33,6 +41,7 @@ function App() {
                     <Route path="/catalog" element={<Catalog />} />
                     <Route path="/orders" element={<Orders />} />
                     <Route path="/reports" element={<Reports />} />
+                    <Route path="/deliveries" element={<Deliveries />} />
                     <Route path="/ia" element={<Ia />} />
                     <Route path="/whatsapp" element={<Whatsapp />} />
                     <Route path="/settings" element={<Settings />} />
@@ -43,9 +52,16 @@ function App() {
                         element={<DashboardSuperAdmin />}
                     />
 
+                    {/* Landing Page */}
+                    <Route path="/" element={<LandingPage />} />
+
                     {/* Vitrine e carrinho */}
                     <Route path="/:slug/cart" element={<Cart />} />
                     <Route path="/:slug" element={<Home />} />
+                    <Route path="/:slug/product/:id" element={<ProductDetails />} />
+                    <Route path="/:slug/help" element={<Help />} />
+                    <Route path="/:slug/about" element={<About />} />
+                    <Route path="/finalizar" element={<Finalizar />} />
                 </Routes>
             </CartProvider>
         </BrowserRouter>

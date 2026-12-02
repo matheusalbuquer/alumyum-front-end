@@ -1,0 +1,287 @@
+
+
+import {
+    ShoppingCart,
+    ChevronRight,
+    Truck,
+    ShieldCheck,
+    RotateCcw,
+    Minus,
+    Plus,
+    Star,
+    PackageCheck,
+    Ruler,
+    Heart,
+    Check,
+} from "lucide-react";
+
+import { tamanhosProduto } from "../produtos/data/produtos";
+
+export default function InformacoesProduto({
+    produto,
+    tamanhoSelecionado,
+    setTamanhoSelecionado,
+    quantidade,
+    alterarQuantidade,
+    favorito,
+    setFavorito,
+    adicionado,
+    adicionarCarrinho,
+}) {
+    const formatarPreco = (valor) =>
+        valor.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+        });
+
+    return (
+        <div className="min-w-0">
+
+            {/* Categoria e avaliação */}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+
+                <span className="rounded-full bg-[#FBE9E4] px-3 py-1 text-xs font-semibold text-[#B51B00]">
+                    {produto.categoria}
+                </span>
+
+                <div className="flex items-center gap-1 text-sm">
+
+                    <Star
+                        size={17}
+                        fill="#F5A623"
+                        className="text-[#F5A623]"
+                    />
+
+                    <strong className="text-gray-800">
+                        {produto.avaliacao}
+                    </strong>
+
+                    <span className="text-gray-500">
+                        ({produto.totalAvaliacoes} avaliações)
+                    </span>
+
+                </div>
+
+            </div>
+
+            {/* Nome */}
+            <h1 className="text-2xl font-bold leading-tight text-[#211B1B] sm:text-3xl">
+                {produto.nome}
+            </h1>
+
+            <p className="mt-2 text-sm text-gray-500">
+                Código do produto: {produto.codigo}
+            </p>
+
+            {/* Preço */}
+            <div className="mt-6 border-b border-[#EEE5E1] pb-6">
+
+                <div className="flex flex-wrap items-center gap-3">
+
+                    <span className="text-3xl font-extrabold text-[#B51B00]">
+                        {formatarPreco(produto.preco)}
+                    </span>
+
+                    <span className="text-base text-gray-400 line-through">
+                        {formatarPreco(produto.precoAntigo)}
+                    </span>
+
+                    <span className="rounded-md bg-[#E4F8EB] px-2 py-1 text-xs font-bold text-[#168A46]">
+                        Economize {formatarPreco(produto.precoAntigo - produto.preco)}
+                    </span>
+
+                </div>
+
+                <p className="mt-2 text-sm text-gray-500">
+                    ou em até 3x de {formatarPreco(produto.preco / 3)} sem juros.
+                </p>
+
+            </div>
+
+            {/* Estoque */}
+            <div className="mt-5 flex items-center gap-2 text-sm">
+
+                <PackageCheck
+                    size={19}
+                    className="text-[#159447]"
+                />
+
+                <span className="font-semibold text-[#159447]">
+                    Em estoque
+                </span>
+
+                <span className="text-gray-500">
+                    ({produto.estoque} unidades disponíveis)
+                </span>
+
+            </div>
+
+            {/* Tamanho */}
+            <div className="mt-6">
+
+                <div className="mb-3 flex items-center justify-between">
+
+                    <h3 className="text-sm font-bold text-[#211B1B]">
+                        Selecione o tamanho
+                    </h3>
+
+                    <button
+                        type="button"
+                        className="flex items-center gap-1 text-xs font-semibold text-[#B51B00] hover:underline"
+                    >
+                        <Ruler size={15} />
+                        Guia de medidas
+                    </button>
+
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+
+                    {tamanhosProduto.map((tamanho) => (
+                        <button
+                            key={tamanho}
+                            type="button"
+                            onClick={() => setTamanhoSelecionado(tamanho)}
+                            className={`flex h-12 w-12 items-center justify-center rounded-lg border text-sm font-bold transition ${tamanhoSelecionado === tamanho
+                                ? "border-[#B51B00] bg-[#B51B00] text-white"
+                                : "border-[#E5DAD6] bg-white text-gray-700 hover:border-[#B51B00]"
+                                }`}
+                        >
+                            {tamanho}
+                        </button>
+                    ))}
+
+                </div>
+
+                <p className="mt-2 text-xs text-gray-500">
+                    Tamanho selecionado: {tamanhoSelecionado}
+                </p>
+
+            </div>
+
+            {/* Quantidade */}
+            <div className="mt-6">
+
+                <h3 className="mb-3 text-sm font-bold text-[#211B1B]">
+                    Quantidade
+                </h3>
+
+                <div className="flex h-12 w-36 items-center justify-between rounded-lg border border-[#E5DAD6]">
+
+                    <button
+                        type="button"
+                        onClick={() => alterarQuantidade(-1)}
+                        disabled={quantidade <= 1}
+                        className="flex h-full w-10 items-center justify-center text-gray-600 transition hover:text-[#B51B00] disabled:opacity-30"
+                    >
+                        <Minus size={17} />
+                    </button>
+
+                    <span className="font-semibold text-[#211B1B]">
+                        {quantidade}
+                    </span>
+
+                    <button
+                        type="button"
+                        onClick={() => alterarQuantidade(1)}
+                        disabled={quantidade >= produto.estoque}
+                        className="flex h-full w-10 items-center justify-center text-gray-600 transition hover:text-[#B51B00] disabled:opacity-30"
+                    >
+                        <Plus size={17} />
+                    </button>
+
+                </div>
+
+            </div>
+
+            {/* Botões de compra */}
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+
+                <button
+                    type="button"
+                    onClick={adicionarCarrinho}
+                    className={`flex cursor-pointer min-h-14 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white transition ${adicionado
+                        ? "bg-[#168A46]"
+                        : "bg-[#B51B00] hover:bg-[#941600]"
+                        }`}
+                >
+                    {adicionado ? (
+                        <>
+                            <Check size={20} />
+                            Adicionado ao carrinho
+                        </>
+                    ) : (
+                        <>
+                            <ShoppingCart size={20} />
+                            Adicionar ao carrinho
+                        </>
+                    )}
+                </button>
+
+
+                <button className="cursor-pointer min-h-14 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white transition bg-temp-1 hover:bg-bege hover:text-temp-1 hover:border-temp-1 hover:border">Finalizar Pedido</button>
+                <button
+                    type="button"
+                    onClick={() => setFavorito(!favorito)}
+                    className={`flex cursor-pointer min-h-14 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold transition ${favorito
+                        ? "border-[#B51B00] bg-[#FBE9E4] text-[#B51B00]"
+                        : "border-[#E5DAD6] bg-white text-gray-700 hover:border-[#B51B00] hover:text-[#B51B00]"
+                        }`}
+                >
+                    <Heart
+                        size={20}
+                        fill={favorito ? "#B51B00" : "none"}
+                    />
+                    Favoritar
+                </button>
+            </div>
+            {/* Informações de compra */}
+            <div className="mt-7 space-y-4 rounded-xl bg-[#FBF6F3] p-4">
+
+                <div className="flex items-center gap-3">
+                    <Truck size={23} className="shrink-0 text-[#B51B00]" />
+
+                    <div>
+                        <p className="text-sm font-bold text-[#211B1B]">
+                            Entrega para todo o Brasil
+                        </p>
+
+                        <p className="text-xs text-gray-500">
+                            Consulte o prazo e o valor do frete.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    <ShieldCheck size={23} className="shrink-0 text-[#B51B00]" />
+
+                    <div>
+                        <p className="text-sm font-bold text-[#211B1B]">
+                            Compra segura
+                        </p>
+
+                        <p className="text-xs text-gray-500">
+                            Seus dados protegidos durante a compra.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    <RotateCcw size={23} className="shrink-0 text-[#B51B00]" />
+
+                    <div>
+                        <p className="text-sm font-bold text-[#211B1B]">
+                            Troca e devolução
+                        </p>
+
+                        <p className="text-xs text-gray-500">
+                            Consulte nossa política de devolução.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    );
+}

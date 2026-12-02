@@ -21,7 +21,8 @@ function Conversations() {
         </section>
 
         <section className="flex min-w-0 flex-1 flex-col bg-slate-950">
-          <ConversationHeader conversa={conversaSelecionada} />
+          <ConversationHeader conversation={conversaSelecionada} />
+          
 
           <MessageList conversaId={conversaSelecionada?.id} />
 

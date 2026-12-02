@@ -2,16 +2,11 @@ import {
   LayoutDashboard,
   MessageCircle,
   ShoppingBag,
-  Package,
-  BarChart3,
+  Clipboard,
   Sparkles,
   Settings,
   QrCode,
-  Clipboard,
-  File,
-
-
-
+  Truck,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -38,12 +33,13 @@ function Sidebar() {
       icon: Clipboard,
       path: "/orders",
     },
+    
     {
-      label: "Relatórios",
-      icon: File,
-      path: "/reports",
+      label: "Entregas",
+      icon: Truck,
+      path: "/deliveries",
     },
-    {
+        {
       label: "IA",
       icon: Sparkles,
       path: "/ia",

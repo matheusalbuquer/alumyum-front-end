@@ -1,5 +1,4 @@
-
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, NavLink } from "react-router-dom";
 
 import {
     ShoppingBag,
@@ -10,34 +9,18 @@ import {
 } from "lucide-react";
 
 import { useCarrinho } from "../../context/CardContext";
-
-
-const API_BASE_URL = "http://localhost:8080";
-
-const obterUrlImagem = (imagemUrl) => {
-    if (!imagemUrl) return "/images/sem-imagem.png";
-
-    if (imagemUrl.startsWith("http")) return imagemUrl;
-
-    return `${API_BASE_URL}${imagemUrl}`;
-};
-
-function Cart() {
-    
+import Navbar from "../../components/navbar/Navbar"
+export default function Cart() {
     const {
         itens,
         alterarQuantidade,
         removerDoCarrinho,
         limparCarrinho,
         total,
+        quantidadeTotal,
     } = useCarrinho();
 
     const { slug } = useParams();
-
-    const quantidadeTotal = itens.reduce(
-        (soma, item) => soma + item.quantidade,
-        0
-    );
 
     const formatarPreco = (valor) =>
         Number(valor || 0).toLocaleString("pt-BR", {
@@ -46,204 +29,256 @@ function Cart() {
         });
 
     return (
-        <main className="min-h-screen bg-gray-50 px-4 pb-12 pt-28 font-['Poppins'] lg:px-8">
-            <div className="mx-auto max-w-6xl">
+        <div className="min-h-screen bg-gray-50 px-4 pt-10 font-['Poppins'] lg:px-8">
+            <Navbar />
+            <main className="pt-15">
+                <div className="mx-auto max-w-6xl">
 
-                <Link
-                    to={`/${slug}`}
-                    className="mb-6 inline-flex items-center gap-2 text-sm text-gray-600 hover:text-temp-1"
-                >
-                    <ArrowLeft size={18} />
-                    Continuar comprando
-                </Link>
-
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900">
-                        Meu carrinho
-                    </h1>
-
-                    <p className="mt-1 text-sm text-gray-500">
-                        {quantidadeTotal} {quantidadeTotal === 1 ? "produto" : "produtos"} adicionados
-                    </p>
-                </div>
-
-                {itens.length === 0 ? (
-                    <div className="rounded-2xl border border-gray-200 bg-white px-6 py-16 text-center">
-
-                        <ShoppingBag
-                            size={55}
-                            className="mx-auto mb-4 text-gray-300"
-                        />
-
-                        <h2 className="text-xl font-semibold text-gray-800">
-                            Seu carrinho está vazio
-                        </h2>
-
-                        <p className="mt-2 text-sm text-gray-500">
-                            Explore os produtos da loja e adicione seus favoritos.
-                        </p>
+                    {/* Cabeçalho */}
+                    <div className="mb-8">
 
                         <Link
                             to={`/${slug}`}
-                            className="mt-6 inline-flex rounded-lg bg-temp-1 px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
+                            className="mb-4 inline-flex items-center gap-2 text-sm text-gray-600 hover:text-temp-1"
                         >
-                            Ver produtos
+                            <ArrowLeft size={18} />
+                            Continuar comprando
                         </Link>
 
+                        <h1 className="text-3xl font-bold text-temp-1">
+                            Meu carrinho
+                        </h1>
+
+                        <p className="mt-1 text-sm text-gray-500">
+                            {quantidadeTotal}{" "}
+                            {quantidadeTotal === 1
+                                ? "produto adicionado"
+                                : "produtos adicionados"}
+                        </p>
+
                     </div>
-                ) : (
 
-                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                    {/* Carrinho vazio */}
+                    {itens.length === 0 ? (
 
-                        {/* Produtos */}
-                        <section className="space-y-4 lg:col-span-2">
+                        <div className="rounded-2xl border border-gray-200 bg-white px-6 py-16 text-center">
 
-                            {itens.map((produto) => (
+                            <ShoppingBag
+                                size={55}
+                                className="mx-auto mb-4 text-gray-300"
+                            />
 
-                                <article
-                                    key={produto.id}
-                                    className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row"
-                                >
+                            <h2 className="text-xl font-semibold text-gray-800">
+                                Seu carrinho está vazio
+                            </h2>
 
-                                    <img
-                                        src={obterUrlImagem(produto.imagemUrl)}
-                                        alt={produto.nome}
-                                        onError={(e) => {
-                                            e.currentTarget.onerror = null;
-                                            e.currentTarget.src = "/images/sem-imagem.png";
-                                        }}
-                                        className="h-28 w-full rounded-lg object-contain sm:w-28"
-                                    />
+                            <p className="mt-2 text-sm text-gray-500">
+                                Explore os produtos da loja e adicione seus favoritos.
+                            </p>
 
-                                    <div className="flex flex-1 flex-col justify-between">
+                            <Link
+                                to={`/${slug}`}
+                                className="mt-6 inline-flex rounded-lg bg-temp-1 px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
+                            >
+                                Ver produtos
+                            </Link>
 
-                                        <div>
-                                            <h3 className="font-semibold text-gray-900">
-                                                {produto.nome}
-                                            </h3>
+                        </div>
 
-                                            <p className="mt-1 text-sm text-gray-500">
-                                                {formatarPreco(produto.preco)}
-                                            </p>
-                                        </div>
+                    ) : (
 
-                                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
 
-                                            {/* Quantidade */}
-                                            <div className="flex items-center gap-3 rounded-lg border border-gray-200 px-2 py-1">
+                            {/* Lista de produtos */}
+                            <section className="space-y-4 lg:col-span-2">
 
-                                                <button
-                                                    type="button"
-                                                    disabled={produto.quantidade <= 1}
-                                                    onClick={() =>
-                                                        alterarQuantidade(
-                                                            produto.id,
-                                                            produto.quantidade - 1
-                                                        )
-                                                    }
-                                                    className="p-1 text-gray-600 disabled:opacity-30"
-                                                >
-                                                    <Minus size={16} />
-                                                </button>
+                                {itens.map((produto) => {
 
-                                                <span className="min-w-5 text-center text-sm font-semibold">
-                                                    {produto.quantidade}
-                                                </span>
+                                    const subtotal =
+                                        Number(produto.preco) *
+                                        Number(produto.quantidade);
 
-                                                <button
-                                                    type="button"
-                                                    disabled={produto.quantidade >= produto.estoque}
-                                                    onClick={() =>
-                                                        alterarQuantidade(
-                                                            produto.id,
-                                                            produto.quantidade + 1
-                                                        )
-                                                    }
-                                                    className="p-1 text-gray-600 disabled:opacity-30"
-                                                >
-                                                    <Plus size={16} />
-                                                </button>
+                                    const estoque =
+                                        Number(produto.estoque);
+
+                                    return (
+
+                                        <article
+                                            key={produto.id}
+                                            className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row"
+                                        >
+
+                                            {/* Imagem */}
+                                            <img
+                                                src={
+                                                    produto.imagem ||
+                                                    "/images/sem-imagem.png"
+                                                }
+                                                alt={produto.nome}
+                                                onError={(e) => {
+                                                    e.currentTarget.onerror = null;
+                                                    e.currentTarget.src =
+                                                        "/images/sem-imagem.png";
+                                                }}
+                                                className="h-28 w-full rounded-lg object-contain sm:w-28"
+                                            />
+
+                                            <div className="flex flex-1 flex-col justify-between">
+
+                                                {/* Informações */}
+                                                <div>
+
+                                                    <h3 className="font-semibold text-gray-900">
+                                                        {produto.nome}
+                                                    </h3>
+
+                                                    <p className="mt-1 text-sm text-gray-500">
+                                                        {formatarPreco(produto.preco)} / unidade
+                                                    </p>
+
+                                                </div>
+
+                                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+
+                                                    {/* Controle de quantidade */}
+                                                    <div className="flex items-center gap-3 rounded-lg border border-gray-200 px-2 py-1">
+
+                                                        {/* Diminuir */}
+                                                        <button
+                                                            type="button"
+                                                            disabled={
+                                                                produto.quantidade <= 1
+                                                            }
+                                                            onClick={() =>
+                                                                alterarQuantidade(
+                                                                    produto.id,
+                                                                    Number(produto.quantidade) - 1
+                                                                )
+                                                            }
+                                                            className="rounded-md cursor-pointer p-1 text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
+                                                            aria-label="Diminuir quantidade"
+                                                        >
+                                                            <Minus size={16} />
+                                                        </button>
+
+                                                        {/* Quantidade atual */}
+                                                        <span className="min-w-6 text-center text-sm font-semibold">
+                                                            {produto.quantidade}
+                                                        </span>
+
+                                                        {/* Aumentar */}
+                                                        <button
+                                                            type="button"
+                                                            disabled={
+                                                                produto.quantidade >= 99
+                                                            }
+                                                            onClick={() =>
+                                                                alterarQuantidade(
+                                                                    produto.id,
+                                                                    Number(produto.quantidade) + 1
+                                                                )
+                                                            }
+                                                            className="rounded-md p-1 cursor-pointer text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
+                                                            aria-label="Aumentar quantidade"
+                                                        >
+                                                            <Plus size={16} />
+                                                        </button>
+
+                                                    </div>
+
+                                                    {/* Remover */}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            removerDoCarrinho(produto.id)
+                                                        }
+                                                        className="flex   cursor-pointer items-center gap-1 text-sm text-red-600 transition hover:text-red-800"
+                                                    >
+                                                        <Trash2 size={16} />
+                                                        Remover
+                                                    </button>
+
+                                                </div>
 
                                             </div>
 
-                                            {/* Remover */}
-                                            <button
-                                                type="button"
-                                                onClick={() => removerDoCarrinho(produto.id)}
-                                                className="flex items-center gap-1 text-sm text-red-600 hover:text-red-800"
-                                            >
-                                                <Trash2 size={16} />
-                                                Remover
-                                            </button>
+                                            {/* Subtotal */}
+                                            <div className="font-bold text-gray-900 sm:text-right">
+                                                {formatarPreco(subtotal)}
+                                            </div>
 
-                                        </div>
+                                        </article>
 
-                                    </div>
+                                    );
+                                })}
 
-                                    <div className="font-bold text-gray-900 sm:text-right">
-                                        {formatarPreco(
-                                            Number(produto.preco) * produto.quantidade
-                                        )}
-                                    </div>
+                                {/* Limpar carrinho */}
+                                <button
+                                    type="button"
+                                    onClick={limparCarrinho}
+                                    className="text-sm text-red-600 hover:underline"
+                                >
+                                    Limpar carrinho
+                                </button>
 
-                                </article>
+                            </section>
 
-                            ))}
+                            {/* Resumo do pedido */}
+                            <aside className="h-fit rounded-xl border border-gray-200 bg-white p-6">
 
-                            <button
-                                type="button"
-                                onClick={limparCarrinho}
-                                className="text-sm text-red-600 hover:underline"
-                            >
-                                Limpar carrinho
-                            </button>
+                                <h2 className="text-lg font-bold text-gray-900">
+                                    Resumo do pedido
+                                </h2>
 
-                        </section>
+                                <div className="mt-6 flex justify-between text-sm text-gray-600">
 
-                        {/* Resumo */}
-                        <aside className="h-fit rounded-xl border border-gray-200 bg-white p-6">
+                                    <span>
+                                        Produtos ({quantidadeTotal})
+                                    </span>
 
-                            <h2 className="text-lg font-bold text-gray-900">
-                                Resumo do pedido
-                            </h2>
+                                    <span>
+                                        {formatarPreco(total)}
+                                    </span>
 
-                            <div className="mt-6 flex justify-between text-sm text-gray-600">
-                                <span>Produtos ({quantidadeTotal})</span>
-                                <span>{formatarPreco(total)}</span>
-                            </div>
+                                </div>
 
-                            <div className="mt-4 flex justify-between border-t border-gray-200 pt-4">
+                                <div className="mt-4 flex justify-between border-t border-gray-200 pt-4">
 
-                                <span className="font-semibold text-gray-900">
-                                    Total
-                                </span>
+                                    <span className="font-semibold text-gray-900">
+                                        Total
+                                    </span>
 
-                                <span className="text-xl font-bold text-temp-1">
-                                    {formatarPreco(total)}
-                                </span>
+                                    <span className="text-xl font-bold text-temp-1">
+                                        {formatarPreco(total)}
+                                    </span>
 
-                            </div>
+                                </div>
+                                <NavLink to={"/finalizar"}>
+                                    <button
+                                        type="button"
 
-                            <button
-                                type="button"
-                                onClick={() => alert("Finalização do pedido será implementada na próxima etapa.")}
-                                className="mt-6 w-full rounded-lg bg-temp-1 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-                            >
-                                Finalizar pedido
-                            </button>
+                                        className="mt-6 cursor-pointer w-full rounded-lg bg-temp-1 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                                    >
+                                        Finalizar pedido
+                                    </button>
+                                </NavLink>
+                                <button className='mt-6 cursor-pointer w-full rounded-lg'>
 
-                            <p className="mt-3 text-center text-xs text-gray-500">
-                                Frete e pagamento serão definidos na próxima etapa.
-                            </p>
+                                </button>
+                                <p className="mt-3 text-center text-xs text-gray-500">
+                                    Frete e pagamento serão definidos na próxima etapa.
+                                </p>
 
-                        </aside>
+                            </aside>
 
-                    </div>
-                )}
+                        </div>
 
-            </div>
-        </main>
+                    )}
+
+                </div>
+            </main>
+
+
+        </div>
     );
 }
-
-export default Cart;

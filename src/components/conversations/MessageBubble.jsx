@@ -2,7 +2,7 @@
 function MessageBubble({ message }) {
   const isAgent = message.sender === "agent";
 
-  const backendUrl = "http://localhost:8081";
+  const backendUrl = "http://localhost:8080";
 
   function resolverImagem(url) {
     if (!url) return null;

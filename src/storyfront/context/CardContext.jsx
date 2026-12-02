@@ -1,74 +1,127 @@
-
 import { createContext, useContext, useState } from "react";
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
     const [itens, setItens] = useState([]);
-    const [lojaSlug, setLojaSlug] = useState(null);
 
+    // Adiciona um produto ao carrinho
     const adicionarAoCarrinho = (produto, slug) => {
-        if (lojaSlug && lojaSlug !== slug) {
+        if (!produto || produto.id == null || !slug) {
+            console.error("Produto ou loja inválidos.");
+            return;
+        }
+
+        const lojaAtual = itens[0]?.lojaSlug;
+
+        // Impede misturar produtos de lojas diferentes
+        if (lojaAtual && lojaAtual !== slug) {
             alert("Seu carrinho possui produtos de outra loja.");
             return;
         }
 
-        setLojaSlug(slug);
+        const estoque = Number(produto.estoque ?? 0);
+
+        if (estoque <= 0) {
+            alert("Este produto está sem estoque.");
+            return;
+        }
+
+        const produtoFormatado = {
+            ...produto,
+            preco: Number(produto.preco ?? produto.preço ?? 0),
+            imagem: produto.imagem ?? produto.img ?? "",
+            estoque,
+            lojaSlug: slug,
+        };
 
         setItens((atuais) => {
             const existente = atuais.find(
-                (item) => item.id === produto.id
+                (item) => String(item.id) === String(produto.id)
             );
 
+            // Se o produto já existe, aumenta a quantidade
             if (existente) {
-                if (existente.quantidade >= Number(produto.estoque)) {
+                if (existente.quantidade >= estoque) {
                     alert("Estoque máximo atingido.");
                     return atuais;
                 }
 
                 return atuais.map((item) =>
-                    item.id === produto.id
-                        ? { ...item, quantidade: item.quantidade + 1 }
+                    String(item.id) === String(produto.id)
+                        ? {
+                            ...item,
+                            quantidade: item.quantidade + 1,
+                        }
                         : item
                 );
             }
 
-            if (Number(produto.estoque) <= 0) return atuais;
-
-            return [...atuais, { ...produto, quantidade: 1 }];
+            // Adiciona um novo produto
+            return [
+                ...atuais,
+                {
+                    ...produtoFormatado,
+                    quantidade: 1,
+                },
+            ];
         });
     };
 
+    // Remove um produto
     const removerDoCarrinho = (produtoId) => {
         setItens((atuais) =>
-            atuais.filter((item) => item.id !== produtoId)
+            atuais.filter(
+                (item) => String(item.id) !== String(produtoId)
+            )
         );
     };
 
+    // Aumenta ou diminui a quantidade
     const alterarQuantidade = (produtoId, quantidade) => {
         setItens((atuais) =>
             atuais.map((item) => {
-                if (item.id !== produtoId) return item;
+                if (String(item.id) !== String(produtoId)) {
+                    return item;
+                }
+
+                const estoque = Number(item.estoque ?? 0);
 
                 const novaQuantidade = Math.max(
                     1,
-                    Math.min(Number(quantidade), Number(item.estoque))
+                    Math.min(Number(quantidade), estoque)
                 );
 
-                return { ...item, quantidade: novaQuantidade };
+                return {
+                    ...item,
+                    quantidade: novaQuantidade,
+                };
             })
         );
     };
 
+    // Limpa o carrinho
     const limparCarrinho = () => {
         setItens([]);
-        setLojaSlug(null);
     };
 
-    const total = itens.reduce(
-        (soma, item) => soma + Number(item.preco) * item.quantidade,
+    // Quantidade total de unidades
+    const quantidadeTotal = itens.reduce(
+        (soma, item) =>
+            soma + Number(item.quantidade || 0),
         0
     );
+
+    // Calcula o preço total
+    const total = itens.reduce(
+        (soma, item) =>
+            soma +
+            Number(item.preco || 0) *
+            Number(item.quantidade || 0),
+        0
+    );
+
+    const lojaSlug = itens[0]?.lojaSlug ?? null;
 
     return (
         <CartContext.Provider
@@ -76,6 +129,7 @@ export function CartProvider({ children }) {
                 itens,
                 lojaSlug,
                 total,
+                quantidadeTotal,
                 adicionarAoCarrinho,
                 removerDoCarrinho,
                 alterarQuantidade,
@@ -91,7 +145,9 @@ export function useCarrinho() {
     const contexto = useContext(CartContext);
 
     if (!contexto) {
-        throw new Error("useCarrinho deve ser usado dentro de CartProvider");
+        throw new Error(
+            "useCarrinho deve ser usado dentro de CartProvider"
+        );
     }
 
     return contexto;

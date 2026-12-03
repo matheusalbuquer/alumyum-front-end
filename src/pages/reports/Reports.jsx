@@ -4,6 +4,7 @@ import ReportsCards from '../../components/reports/ReportsCards'
 import ReportsFilters from '../../components/reports/ReportsFilters'
 import ReportsCharts from '../../components/reports/ReportsCharts'
 import { reports } from "../../components/reports/data/reports"
+import Graficos from "../../components/reports/Graficos"
 
 import { useState, useMemo } from 'react'
 
@@ -43,6 +44,7 @@ export default function Reports() {
                 <div className=' mx-auto max-w-7xl space-y-8'>
                     <ReportsHeader onNovoRelatorio={novoRelatorio} />
                     <ReportsCards />
+                    <Graficos />
                     <ReportsFilters
                         pesquisa={pesquisa}
                         setPesquisa={setPesquisa}

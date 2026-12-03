@@ -1,7 +1,6 @@
 import DashboardHeader from "../../components/dashboard/DashboardHeader";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Cards from "../../components/dashboard/Cards";
-import Graficos from "../../components/dashboard/Graficos";
 import Listas from "../../components/dashboard/Listas";
 function Dashboard() {
   return (
@@ -12,7 +11,7 @@ function Dashboard() {
         <div className="mx-auto max-w-7xl space-y-8">
           <DashboardHeader />
           <Cards />
-          <Graficos />
+
           <Listas />
         </div>
       </main>

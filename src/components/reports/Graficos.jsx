@@ -28,9 +28,9 @@ const vendas = [
 ];
 
 const categorias = [
-    { nome: "Camisas", valor: 45, cor: "#E9540D" },
+    { nome: "Camisas", valor: 45, cor: "#B51B00" },
     { nome: "Jaquetas", valor: 30, cor: "#FF956D" },
-    { nome: "Acessórios", valor: 15, cor: "#B9250B" },
+    { nome: "Acessórios", valor: 15, cor: " #F28B75" },
     { nome: "Outros", valor: 10, cor: "#FBE0D5" },
 ];
 
@@ -55,9 +55,9 @@ export default function Graficos() {
 
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 
-                    <h2 className="flex items-center gap-2 text-lg font-bold text-[#211B1B]">
+                    <h2 className="flex items-center gap-2 text-lg font-bold text-marrom-2">
                         <ChartNoAxesColumnIncreasing
-                            className="text-[#D9430B]"
+                            className="text-temp-1"
                             size={23}
                         />
                         Vendas nos Últimos 7 Dias
@@ -69,7 +69,7 @@ export default function Graficos() {
                                 key={periodo}
                                 type="button"
                                 className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${index === 0
-                                    ? "bg-[#C8320B] text-white"
+                                    ? "bg-temp-1 text-white"
                                     : "text-gray-700 hover:bg-[#FFF0E9]"
                                     }`}
                             >
@@ -160,18 +160,18 @@ export default function Graficos() {
                             <Area
                                 type="monotone"
                                 dataKey="total"
-                                stroke="#E9540D"
+                                stroke="#B51B00"
                                 strokeWidth={3}
                                 fill="url(#corVendas)"
                                 activeDot={{
                                     r: 6,
-                                    fill: "#E9540D",
+                                    fill: "#B51B00",
                                     stroke: "#fff",
                                     strokeWidth: 2,
                                 }}
                                 dot={{
                                     r: 4,
-                                    fill: "#E9540D",
+                                    fill: "#B51B00",
                                     stroke: "#fff",
                                     strokeWidth: 2,
                                 }}
@@ -188,7 +188,7 @@ export default function Graficos() {
 
                 <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#211B1B]">
                     <ChartPie
-                        className="text-[#D9430B]"
+                        className="text-temp-1"
                         size={22}
                     />
                     Pedidos por Categoria

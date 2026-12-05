@@ -2,6 +2,9 @@
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+//Landing Page
+import LandingPage from "./landingpage/pages/LandingPage";
+
 // Dashboard
 import Login from "./pages/login/Login";
 import Dashboard from "./pages/dashboard/Dashboard";
@@ -14,11 +17,8 @@ import Whatsapp from "./pages/whatsapp/Whatsapp";
 import Settings from "./pages/settings/Settings";
 import Deliveries from "./pages/deliveries/Deliveries";
 
-import LandingPage from "./landingpage/pages/LandingPage";
-
 // Super Admin
 import DashboardSuperAdmin from "./superadmfront/pages/SuperAdm";
-
 
 // Vitrine
 import Home from "./storyfront/pages/vitrine/Home";
@@ -34,8 +34,11 @@ function App() {
         <BrowserRouter>
             <CartProvider>
                 <Routes>
+                    {/* Landing Page */}
+                    <Route path="/" element={<LandingPage />} />
+
                     {/* Dashboard */}
-                    <Route path="/" element={<Login />} />
+                    <Route path="/login" element={<Login />} />
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/conversations" element={<Conversations />} />
                     <Route path="/catalog" element={<Catalog />} />
@@ -52,8 +55,7 @@ function App() {
                         element={<DashboardSuperAdmin />}
                     />
 
-                    {/* Landing Page */}
-                    <Route path="/" element={<LandingPage />} />
+
 
                     {/* Vitrine e carrinho */}
                     <Route path="/:slug/cart" element={<Cart />} />

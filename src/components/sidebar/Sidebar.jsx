@@ -6,6 +6,7 @@ import {
   Sparkles,
   Settings,
   QrCode,
+  File,
   Truck,
 } from "lucide-react";
 
@@ -33,13 +34,17 @@ function Sidebar() {
       icon: Clipboard,
       path: "/orders",
     },
-    
+    {
+      label: "Relatórios",
+      icon: File,
+      path: "/reports",
+    },
     {
       label: "Entregas",
       icon: Truck,
       path: "/deliveries",
     },
-        {
+    {
       label: "IA",
       icon: Sparkles,
       path: "/ia",

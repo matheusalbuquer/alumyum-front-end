@@ -5,6 +5,9 @@ import {
     CalendarDays,
     Download,
     MoreHorizontal,
+    MoreVertical,
+    ChevronLeft,
+    ChevronRight
 } from "lucide-react";
 
 const coresTipo = {
@@ -62,27 +65,26 @@ export default function ReportsCharts({ relatorios }) {
     }
 
     return (
-        <section className="rounded-xl bg-white">
-            <div className="mb-5" />
+        <section className="rounded-xl  bg-white">
 
-            <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] border-collapse text-left">
-                    <thead>
-                        <tr className="bg-[#F0F1F3] text-xs uppercase text-[#626262]">
-                            <th className="rounded-l-lg px-3 py-3">
+            <div className="font-['Poppins'] overflow-x-auto rounded-lg  bg-white ">
+                <table className="w-full max-h-25 min-w-[850px] rounded-full border-collapse text-left text-sm  ">
+                    <thead className="bg-bege text-temp-1">
+                        <tr className="text-center">
+                            <th className="whitespace-nowrap px-5 py-5 font-semibold">
                                 Relatório
                             </th>
-                            <th className="px-3 py-3">Tipo</th>
-                            <th className="px-3 py-3">Período</th>
-                            <th className="px-3 py-3">Data</th>
-                            <th className="px-3 py-3">Status</th>
-                            <th className="rounded-r-lg px-3 py-3 text-center">
+                            <th className="whitespace-nowrap px-5 py-5 font-semibold">Tipo</th>
+                            <th className="whitespace-nowrap px-5 py-5 font-semibold">Período</th>
+                            <th className="whitespace-nowrap px-5 py-5 font-semibold">Data</th>
+                            <th className="whitespace-nowrap px-5 py-5 font-semibold">Status</th>
+                            <th className="whitespace-nowrap px-5 py-5 font-semibold">
                                 Ações
                             </th>
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody className='text-bege-2 font-semibold '>
                         {relatoriosPaginados.map((relatorio) => (
                             <tr
                                 key={relatorio.id}
@@ -130,8 +132,8 @@ export default function ReportsCharts({ relatorios }) {
                                 <td className="px-3 py-3">
                                     <span
                                         className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${relatorio.status === "Concluído"
-                                                ? "bg-emerald-100 text-emerald-700"
-                                                : "bg-amber-100 text-amber-700"
+                                            ? "bg-emerald-100 text-emerald-700"
+                                            : "bg-amber-100 text-amber-700"
                                             }`}
                                     >
                                         {relatorio.status}
@@ -148,7 +150,7 @@ export default function ReportsCharts({ relatorios }) {
                                             onClick={() =>
                                                 baixarRelatorio(relatorio)
                                             }
-                                            className="flex items-center gap-2 rounded-lg border border-[#E5E5E5] px-3 py-2 text-sm font-medium text-[#B51B00] transition hover:bg-[#FCEAE7] disabled:cursor-not-allowed disabled:opacity-40"
+                                            className="cursor-pointer flex items-center gap-2 rounded-lg border border-[#E5E5E5] px-3 py-2 text-sm font-medium text-[#B51B00] transition hover:text-white hover:bg-temp-1 bg:shadow-sm hover:-translate-y-1 disabled:-translate-0 disabled:cursor-not-allowed disabled:opacity-40"
                                         >
                                             <Download size={17} />
                                             Baixar
@@ -165,9 +167,9 @@ export default function ReportsCharts({ relatorios }) {
                                                             : relatorio.id
                                                     )
                                                 }
-                                                className="rounded-lg p-2 text-[#555] hover:bg-gray-100"
+                                                className="cursor-pointer rounded-lg p-2 text-[#555] border border-[#E5E5E5]  hover:bg-[#FCEAE7]"
                                             >
-                                                <MoreHorizontal size={21} />
+                                                <MoreVertical size={21} />
                                             </button>
 
                                             {menuAberto === relatorio.id && (
@@ -206,7 +208,7 @@ export default function ReportsCharts({ relatorios }) {
                 </table>
 
                 {/* Paginação */}
-                <div className="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
+                <footer className="mt-5 z-10 mb-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
                     <p className="text-sm text-[#808080]">
                         Mostrando{" "}
                         {relatorios.length === 0
@@ -228,9 +230,8 @@ export default function ReportsCharts({ relatorios }) {
                                 setPaginaAtual((pagina) => pagina - 1)
                             }
                             disabled={paginaAtual <= 1}
-                            className="rounded-lg border border-[#E5E5E5] px-4 py-2 text-sm text-[#B51B00] transition hover:bg-[#FCEAE7] disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Anterior
+                            className="cursor-pointer text-temp-1 bg-bege rounded-lg p-2 hover:bg-temp-1 hover:text-white disabled:opacity-40 font-bold">
+                            <ChevronLeft size={19} />
                         </button>
 
                         {Array.from(
@@ -248,9 +249,9 @@ export default function ReportsCharts({ relatorios }) {
                                                 ? "page"
                                                 : undefined
                                         }
-                                        className={`h-9 min-w-9 rounded-lg px-3 text-sm transition ${paginaAtual === pagina
-                                                ? "bg-[#B51B00] font-semibold text-white"
-                                                : "border border-[#E5E5E5] text-[#555] hover:bg-[#FCEAE7]"
+                                        className={`h-10 min-w-10 rounded-lg border cursor-pointer px-3 font-semibold  text-temp-1 text-sm ${paginaAtual === pagina
+                                            ? "border-bege bg-temp-1 text-white"
+                                            : "border-bege hover:bg-bege"
                                             }`}
                                     >
                                         {pagina}
@@ -268,12 +269,12 @@ export default function ReportsCharts({ relatorios }) {
                                 paginaAtual >= totalPaginas ||
                                 totalPaginas === 0
                             }
-                            className="rounded-lg border border-[#E5E5E5] px-4 py-2 text-sm text-[#B51B00] transition hover:bg-[#FCEAE7] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="cursor-pointer text-temp-1 bg-bege rounded-lg p-2 hover:bg-temp-1 hover:text-white disabled:opacity-40 font-bold"
                         >
-                            Próxima
+                            <ChevronRight size={19} />
                         </button>
                     </div>
-                </div>
+                </footer>
             </div>
         </section>
     );

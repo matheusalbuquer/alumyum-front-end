@@ -2,14 +2,22 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { produtos } from "../../../components/produtos/data/produtos";
+export default function useProdutos(produtosRecebidos = []) {
 
-export default function useProdutos() {
-
-    // Estados dos filtros
     const [searchParams, setSearchParams] = useSearchParams();
 
     const pesquisa = searchParams.get("q") || "";
+
+    const [categoriaAtiva, setCategoriaAtiva] = useState("Todas");
+    const [tamanhoAtivo, setTamanhoAtivo] = useState("");
+    const [precoMaximo, setPrecoMaximo] = useState(400);
+    const [somenteEstoque, setSomenteEstoque] = useState(false);
+    const [ordenacao, setOrdenacao] = useState("relevancia");
+
+    const [favoritos, setFavoritos] = useState([]);
+    const [paginaAtual, setPaginaAtual] = useState(1);
+
+    const itensPorPagina = 8;
 
     function setPesquisa(valor) {
         const novosParametros = new URLSearchParams(searchParams);
@@ -23,32 +31,22 @@ export default function useProdutos() {
         setSearchParams(novosParametros, { replace: true });
         setPaginaAtual(1);
     }
-    const [categoriaAtiva, setCategoriaAtiva] = useState("Todas");
-    const [tamanhoAtivo, setTamanhoAtivo] = useState("");
-    const [precoMaximo, setPrecoMaximo] = useState(400);
-    const [somenteEstoque, setSomenteEstoque] = useState(false);
-    const [ordenacao, setOrdenacao] = useState("relevancia");
 
-    // Estados de interação
-    const [favoritos, setFavoritos] = useState([]);
-    const [carrinho, setCarrinho] = useState([]);
-
-    // Estado da paginação
-    const [paginaAtual, setPaginaAtual] = useState(1);
-
-    const itensPorPagina = 8;
-
-    // Filtragem e ordenação
+    // Filtrar produtos recebidos do backend
     const produtosFiltrados = useMemo(() => {
 
-        let resultado = produtos.filter((produto) => {
+        let resultado = produtosRecebidos.filter((produto) => {
+
             const correspondePesquisa = [
-                produto.nome,
-                produto.categoria,
+                produto.nome || "",
+                produto.categoria || "",
                 produto.marca || "",
+                produto.descricao || ""
             ].some((campo) =>
                 campo.toLowerCase().includes(pesquisa.toLowerCase())
             );
+
+            const tamanhos = produto.tamanhos || [];
 
             const correspondeCategoria =
                 categoriaAtiva === "Todas" ||
@@ -56,13 +54,14 @@ export default function useProdutos() {
 
             const correspondeTamanho =
                 tamanhoAtivo === "" ||
-                produto.tamanhos.includes(tamanhoAtivo);
+                tamanhos.includes(tamanhoAtivo);
 
             const correspondePreco =
-                produto.preco <= precoMaximo;
+                Number(produto.preco) <= precoMaximo;
 
             const correspondeEstoque =
-                !somenteEstoque || produto.estoque;
+                !somenteEstoque ||
+                Number(produto.estoque) > 0;
 
             return (
                 correspondePesquisa &&
@@ -73,37 +72,39 @@ export default function useProdutos() {
             );
         });
 
-        // Ordenação
         if (ordenacao === "menor-preco") {
-            resultado.sort((a, b) => a.preco - b.preco);
+            resultado.sort((a, b) => Number(a.preco) - Number(b.preco));
         }
 
         if (ordenacao === "maior-preco") {
-            resultado.sort((a, b) => b.preco - a.preco);
+            resultado.sort((a, b) => Number(b.preco) - Number(a.preco));
         }
 
         if (ordenacao === "maior-avaliacao") {
-            resultado.sort((a, b) => b.avaliacao - a.avaliacao);
+            resultado.sort(
+                (a, b) => Number(b.avaliacao || 0) - Number(a.avaliacao || 0)
+            );
         }
 
         if (ordenacao === "nome") {
             resultado.sort((a, b) =>
-                a.nome.localeCompare(b.nome)
+                (a.nome || "").localeCompare(b.nome || "")
             );
         }
 
         return resultado;
 
     }, [
+        produtosRecebidos,
         pesquisa,
         categoriaAtiva,
         tamanhoAtivo,
         precoMaximo,
         somenteEstoque,
-        ordenacao,
+        ordenacao
     ]);
 
-    // Paginação
+    // Paginação no frontend
     const totalPaginas = Math.ceil(
         produtosFiltrados.length / itensPorPagina
     );
@@ -115,7 +116,6 @@ export default function useProdutos() {
         indiceInicial + itensPorPagina
     );
 
-    // Favoritos
     function alternarFavorito(id) {
         setFavoritos((atuais) =>
             atuais.includes(id)
@@ -124,12 +124,6 @@ export default function useProdutos() {
         );
     }
 
-    // Adicionar ao carrinho
-    function adicionarCarrinho(id) {
-        setCarrinho((atuais) => [...atuais, id]);
-    }
-
-    // Limpar filtros
     function limparFiltros() {
         setPesquisa("");
         setCategoriaAtiva("Todas");
@@ -140,7 +134,6 @@ export default function useProdutos() {
         setPaginaAtual(1);
     }
 
-    // Retornar dados e funções para a página
     return {
         pesquisa,
         setPesquisa,
@@ -161,7 +154,6 @@ export default function useProdutos() {
         setOrdenacao,
 
         favoritos,
-        carrinho,
 
         paginaAtual,
         setPaginaAtual,
@@ -170,7 +162,6 @@ export default function useProdutos() {
         produtosPagina,
 
         alternarFavorito,
-        adicionarCarrinho,
-        limparFiltros,
+        limparFiltros
     };
 }

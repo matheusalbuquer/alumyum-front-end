@@ -60,7 +60,7 @@ export default function Home() {
         alternarFavorito,
         limparFiltros,
 
-    } = useProdutos();
+    } = useProdutos(produtos);
 
     // Carregar produtos da loja
     useEffect(() => {

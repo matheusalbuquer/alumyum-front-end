@@ -1,8 +1,6 @@
 
-
 import {
     ShoppingCart,
-    ChevronRight,
     Truck,
     ShieldCheck,
     RotateCcw,
@@ -14,8 +12,6 @@ import {
     Heart,
     Check,
 } from "lucide-react";
-
-import { tamanhosProduto } from "../produtos/data/produtos";
 
 export default function InformacoesProduto({
     produto,
@@ -29,10 +25,20 @@ export default function InformacoesProduto({
     adicionarCarrinho,
 }) {
     const formatarPreco = (valor) =>
-        valor.toLocaleString("pt-BR", {
+        Number(valor || 0).toLocaleString("pt-BR", {
             style: "currency",
             currency: "BRL",
         });
+
+    const tamanhos = produto.tamanhos || [];
+
+    const estoque = Number(produto.estoque || 0);
+
+    const disponivel = estoque > 0;
+
+    const preco = Number(produto.preco || 0);
+
+    const precoAntigo = Number(produto.precoAntigo || 0);
 
     return (
         <div className="min-w-0">
@@ -44,23 +50,25 @@ export default function InformacoesProduto({
                     {produto.categoria}
                 </span>
 
-                <div className="flex items-center gap-1 text-sm">
+                {produto.avaliacao != null && (
+                    <div className="flex items-center gap-1 text-sm">
 
-                    <Star
-                        size={17}
-                        fill="#F5A623"
-                        className="text-[#F5A623]"
-                    />
+                        <Star
+                            size={17}
+                            fill="#F5A623"
+                            className="text-[#F5A623]"
+                        />
 
-                    <strong className="text-gray-800">
-                        {produto.avaliacao}
-                    </strong>
+                        <strong className="text-gray-800">
+                            {produto.avaliacao}
+                        </strong>
 
-                    <span className="text-gray-500">
-                        ({produto.totalAvaliacoes} avaliações)
-                    </span>
+                        <span className="text-gray-500">
+                            ({produto.totalAvaliacoes || 0} avaliações)
+                        </span>
 
-                </div>
+                    </div>
+                )}
 
             </div>
 
@@ -70,7 +78,7 @@ export default function InformacoesProduto({
             </h1>
 
             <p className="mt-2 text-sm text-gray-500">
-                Código do produto: {produto.codigo}
+                Código do produto: {produto.codigo || produto.id}
             </p>
 
             {/* Preço */}
@@ -79,21 +87,25 @@ export default function InformacoesProduto({
                 <div className="flex flex-wrap items-center gap-3">
 
                     <span className="text-3xl font-extrabold text-[#B51B00]">
-                        {formatarPreco(produto.preco)}
+                        {formatarPreco(preco)}
                     </span>
 
-                    <span className="text-base text-gray-400 line-through">
-                        {formatarPreco(produto.precoAntigo)}
-                    </span>
+                    {precoAntigo > preco && (
+                        <>
+                            <span className="text-base text-gray-400 line-through">
+                                {formatarPreco(precoAntigo)}
+                            </span>
 
-                    <span className="rounded-md bg-[#E4F8EB] px-2 py-1 text-xs font-bold text-[#168A46]">
-                        Economize {formatarPreco(produto.precoAntigo - produto.preco)}
-                    </span>
+                            <span className="rounded-md bg-[#E4F8EB] px-2 py-1 text-xs font-bold text-[#168A46]">
+                                Economize {formatarPreco(precoAntigo - preco)}
+                            </span>
+                        </>
+                    )}
 
                 </div>
 
                 <p className="mt-2 text-sm text-gray-500">
-                    ou em até 3x de {formatarPreco(produto.preco / 3)} sem juros.
+                    ou em até 3x de {formatarPreco(preco / 3)} sem juros.
                 </p>
 
             </div>
@@ -103,15 +115,15 @@ export default function InformacoesProduto({
 
                 <PackageCheck
                     size={19}
-                    className="text-[#159447]"
+                    className={disponivel ? "text-[#159447]" : "text-red-600"}
                 />
 
-                <span className="font-semibold text-[#159447]">
-                    Em estoque
+                <span className={`font-semibold ${disponivel ? "text-[#159447]" : "text-red-600"}`}>
+                    {disponivel ? "Em estoque" : "Indisponível"}
                 </span>
 
                 <span className="text-gray-500">
-                    ({produto.estoque} unidades disponíveis)
+                    ({estoque} unidades disponíveis)
                 </span>
 
             </div>
@@ -137,15 +149,16 @@ export default function InformacoesProduto({
 
                 <div className="flex flex-wrap gap-3">
 
-                    {tamanhosProduto.map((tamanho) => (
+                    {tamanhos.map((tamanho) => (
                         <button
                             key={tamanho}
                             type="button"
                             onClick={() => setTamanhoSelecionado(tamanho)}
-                            className={`flex h-12 w-12 items-center justify-center rounded-lg border text-sm font-bold transition ${tamanhoSelecionado === tamanho
-                                ? "border-[#B51B00] bg-[#B51B00] text-white"
-                                : "border-[#E5DAD6] bg-white text-gray-700 hover:border-[#B51B00]"
-                                }`}
+                            className={`flex h-12 w-12 items-center justify-center rounded-lg border text-sm font-bold transition ${
+                                tamanhoSelecionado === tamanho
+                                    ? "border-[#B51B00] bg-[#B51B00] text-white"
+                                    : "border-[#E5DAD6] bg-white text-gray-700 hover:border-[#B51B00]"
+                            }`}
                         >
                             {tamanho}
                         </button>
@@ -154,7 +167,7 @@ export default function InformacoesProduto({
                 </div>
 
                 <p className="mt-2 text-xs text-gray-500">
-                    Tamanho selecionado: {tamanhoSelecionado}
+                    Tamanho selecionado: {tamanhoSelecionado || "Nenhum"}
                 </p>
 
             </div>
@@ -184,7 +197,7 @@ export default function InformacoesProduto({
                     <button
                         type="button"
                         onClick={() => alterarQuantidade(1)}
-                        disabled={quantidade >= produto.estoque}
+                        disabled={!disponivel || quantidade >= estoque}
                         className="flex h-full w-10 items-center justify-center text-gray-600 transition hover:text-[#B51B00] disabled:opacity-30"
                     >
                         <Plus size={17} />
@@ -200,10 +213,12 @@ export default function InformacoesProduto({
                 <button
                     type="button"
                     onClick={adicionarCarrinho}
-                    className={`flex cursor-pointer min-h-14 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white transition ${adicionado
-                        ? "bg-[#168A46]"
-                        : "bg-[#B51B00] hover:bg-[#941600]"
-                        }`}
+                    disabled={!disponivel || !tamanhoSelecionado}
+                    className={`flex cursor-pointer min-h-14 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                        adicionado
+                            ? "bg-[#168A46]"
+                            : "bg-[#B51B00] hover:bg-[#941600]"
+                    }`}
                 >
                     {adicionado ? (
                         <>
@@ -218,15 +233,14 @@ export default function InformacoesProduto({
                     )}
                 </button>
 
-
-                <button className="cursor-pointer min-h-14 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white transition bg-temp-1 hover:bg-bege hover:text-temp-1 hover:border-temp-1 hover:border">Finalizar Pedido</button>
                 <button
                     type="button"
                     onClick={() => setFavorito(!favorito)}
-                    className={`flex cursor-pointer min-h-14 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold transition ${favorito
-                        ? "border-[#B51B00] bg-[#FBE9E4] text-[#B51B00]"
-                        : "border-[#E5DAD6] bg-white text-gray-700 hover:border-[#B51B00] hover:text-[#B51B00]"
-                        }`}
+                    className={`flex cursor-pointer min-h-14 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold transition ${
+                        favorito
+                            ? "border-[#B51B00] bg-[#FBE9E4] text-[#B51B00]"
+                            : "border-[#E5DAD6] bg-white text-gray-700 hover:border-[#B51B00] hover:text-[#B51B00]"
+                    }`}
                 >
                     <Heart
                         size={20}
@@ -234,7 +248,9 @@ export default function InformacoesProduto({
                     />
                     Favoritar
                 </button>
+
             </div>
+
             {/* Informações de compra */}
             <div className="mt-7 space-y-4 rounded-xl bg-[#FBF6F3] p-4">
 

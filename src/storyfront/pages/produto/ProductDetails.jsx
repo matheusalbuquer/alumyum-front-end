@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 
@@ -17,25 +18,29 @@ export default function ProductDetails() {
 
     const { adicionarAoCarrinho, itens } = useCarrinho();
 
-    // Produto enviado pelo CardProduto
     const produto = location.state?.produto;
 
+    const variacoes = (produto?.variacoes || []).filter(
+        variacao => variacao.ativo !== false
+    );
+
     const [imagemAtiva, setImagemAtiva] = useState(
-        produto?.imagem || produto?.img || ""
+        produto?.imagemUrl ||
+        produto?.imagem ||
+        produto?.img ||
+        ""
     );
 
     const [tamanhoSelecionado, setTamanhoSelecionado] = useState(
-        produto?.tamanhos?.[0] || ""
+        variacoes[0]?.tamanho || ""
     );
 
     const [quantidade, setQuantidade] = useState(1);
-
     const [favorito, setFavorito] = useState(false);
 
     if (!produto || String(produto.id) !== String(id)) {
         return (
             <main className="flex min-h-screen flex-col items-center justify-center bg-white px-4 text-center font-['Poppins']">
-
                 <h1 className="text-2xl font-bold text-[#211B1B]">
                     Produto não encontrado
                 </h1>
@@ -50,44 +55,74 @@ export default function ProductDetails() {
                 >
                     Voltar aos produtos
                 </Link>
-
             </main>
         );
     }
 
-    // Imagens do produto
     const imagensProduto =
         Array.isArray(produto.imagens) && produto.imagens.length > 0
             ? produto.imagens
-            : [produto.imagem || produto.img].filter(Boolean);
+            : [
+                produto.imagemUrl ||
+                produto.imagem ||
+                produto.img
+            ].filter(Boolean);
 
-    // Verifica se o produto já está no carrinho
+    // Localiza a variação selecionada
+    const variacaoSelecionada = variacoes.find(
+        variacao =>
+            variacao.tamanho === tamanhoSelecionado
+    );
+
+    // Verifica se a variação está no carrinho
     const produtoNoCarrinho = itens.find(
-        (item) => String(item.id) === String(produto.id)
+        item =>
+            String(item.variacaoProdutoId) ===
+            String(variacaoSelecionada?.id)
     );
 
     const adicionado = Boolean(produtoNoCarrinho);
 
-    // Altera a quantidade selecionada
+    const estoqueDisponivel = Number(
+        variacaoSelecionada?.estoque ?? 0
+    );
+
+    function alterarTamanho(tamanho) {
+        setTamanhoSelecionado(tamanho);
+        setQuantidade(1);
+    }
+
     function alterarQuantidade(valor) {
-        setQuantidade((atual) =>
+        setQuantidade(atual =>
             Math.min(
-                Number(produto.estoque),
+                estoqueDisponivel,
                 Math.max(1, atual + valor)
             )
         );
     }
 
-    // Adiciona a quantidade selecionada ao carrinho
     function adicionarProduto() {
+        if (!variacaoSelecionada) {
+            alert("Selecione uma variação disponível.");
+            return;
+        }
+
+        if (estoqueDisponivel <= 0) {
+            alert("Esta variação está sem estoque.");
+            return;
+        }
+
         for (let i = 0; i < quantidade; i++) {
-            adicionarAoCarrinho(produto, slug);
+            adicionarAoCarrinho(
+                produto,
+                variacaoSelecionada,
+                slug
+            );
         }
     }
 
-    // Alterna favorito
     function alternarFavorito() {
-        setFavorito((atual) => !atual);
+        setFavorito(atual => !atual);
     }
 
     return (
@@ -99,16 +134,13 @@ export default function ProductDetails() {
 
             <main className="min-h-screen px-4 pb-10 pt-[90px] font-['Poppins'] lg:ml-[265px] lg:px-6">
 
-                {/* Caminho de navegação */}
                 <BreadcrumbProduto
                     categoria={produto.categoria}
                     nome={produto.nome}
                 />
 
-                {/* Informações principais */}
                 <section className="grid grid-cols-1 gap-8 lg:grid-cols-[1.05fr_1fr]">
 
-                    {/* Galeria */}
                     <GaleriaProduto
                         imagens={imagensProduto}
                         imagemAtiva={imagemAtiva}
@@ -118,11 +150,19 @@ export default function ProductDetails() {
                         desconto={produto.desconto}
                     />
 
-                    {/* Informações de compra */}
                     <InformacoesProduto
-                        produto={produto}
+                        produto={{
+                            ...produto,
+                            preco: variacaoSelecionada?.preco ?? produto.preco,
+                            estoque: estoqueDisponivel,
+                            tamanhos: [
+                                ...new Set(
+                                    variacoes.map(v => v.tamanho).filter(Boolean)
+                                )
+                            ]
+                        }}
                         tamanhoSelecionado={tamanhoSelecionado}
-                        setTamanhoSelecionado={setTamanhoSelecionado}
+                        setTamanhoSelecionado={alterarTamanho}
                         quantidade={quantidade}
                         alterarQuantidade={alterarQuantidade}
                         favorito={favorito}
@@ -133,7 +173,6 @@ export default function ProductDetails() {
 
                 </section>
 
-                {/* Descrição e informações gerais */}
                 <AbasProduto produto={produto} />
 
             </main>

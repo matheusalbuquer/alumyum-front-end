@@ -61,7 +61,7 @@ function App() {
                     <Route path="/:slug/product/:id" element={<ProductDetails />} />
                     <Route path="/:slug/help" element={<Help />} />
                     <Route path="/:slug/about" element={<About />} />
-                    <Route path="/finalizar" element={<Finalizar />} />
+                   <Route path="/:slug/finalizar" element={<Finalizar />} />
                 </Routes>
             </CartProvider>
         </BrowserRouter>

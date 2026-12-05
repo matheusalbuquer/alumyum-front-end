@@ -253,14 +253,11 @@ export default function Cart() {
                                     </span>
 
                                 </div>
-                                <NavLink to={"/finalizar"}>
-                                    <button
-                                        type="button"
-
-                                        className="mt-6 cursor-pointer w-full rounded-lg bg-temp-1 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-                                    >
-                                        Finalizar pedido
-                                    </button>
+                                <NavLink
+                                    to={`/${slug}/finalizar`}
+                                    className="mt-6 flex w-full items-center justify-center rounded-lg bg-temp-1 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                                >
+                                    Finalizar pedido
                                 </NavLink>
                                 <button className='mt-6 cursor-pointer w-full rounded-lg'>
 

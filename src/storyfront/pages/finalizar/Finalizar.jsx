@@ -1,23 +1,36 @@
-import React, { useState } from "react";
+
+import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import {
     ArrowLeft,
     Truck,
-    Package,
     CreditCard,
     Store,
     MapPin,
-    Pencil,
     Check,
     Circle,
     Info,
     Lock,
     ShoppingCart,
+    LoaderCircle,
+    PackageCheck,
 } from "lucide-react";
 
 import { useCarrinho } from "../../context/CardContext";
-import Navbar from "../../components/navbar/Navbar"
+import Navbar from "../../components/navbar/Navbar";
+import { api } from "../../../services/api";
+
+const enderecoInicial = {
+    cep: "",
+    estado: "",
+    cidade: "",
+    bairro: "",
+    logradouro: "",
+    numero: "",
+    complemento: "",
+    pontoReferencia: "",
+};
 
 const Finalizar = () => {
     const { slug } = useParams();
@@ -26,18 +39,58 @@ const Finalizar = () => {
         itens,
         total,
         quantidadeTotal,
+        limparCarrinho,
     } = useCarrinho();
 
     const [tipoEntrega, setTipoEntrega] = useState("entrega");
-    const [formaPagamento, setFormaPagamento] = useState("entrega");
-    const [valorEntrada, setValorEntrada] = useState("");
-    const [editandoEndereco, setEditandoEndereco] = useState(false);
-    const [endereco, setEndereco] = useState(
-        "Rua do Campo, 123 - Centro, Itapissuma - PE, 53700-000"
-    );
 
-    const frete = 0;
-    const valorTotal = Number(total || 0) + frete;
+    const [cliente, setCliente] = useState({
+        nome: "",
+        telefone: "",
+    });
+
+    const [endereco, setEndereco] = useState(enderecoInicial);
+    const [freteCalculado, setFreteCalculado] = useState(null);
+    const [calculandoFrete, setCalculandoFrete] = useState(false);
+    const [erroFrete, setErroFrete] = useState("");
+
+    const [lojaId, setLojaId] = useState(null);
+    const [carregandoLoja, setCarregandoLoja] = useState(true);
+    const [enviando, setEnviando] = useState(false);
+    const [erro, setErro] = useState("");
+    const [pedidoCriado, setPedidoCriado] = useState(null);
+
+    const [observacoes, setObservacoes] = useState("");
+
+    // Busca o ID da loja pelo slug da vitrine
+    useEffect(() => {
+        async function buscarLoja() {
+            try {
+                setCarregandoLoja(true);
+                setErro("");
+
+                const resposta = await api(
+                    `/api/publico/lojas/${slug}`
+                );
+
+                if (!resposta.ok) {
+                    throw new Error("Não foi possível localizar a loja.");
+                }
+
+                const loja = await resposta.json();
+
+                setLojaId(loja.id);
+            } catch (error) {
+                setErro(error.message || "Erro ao buscar a loja.");
+            } finally {
+                setCarregandoLoja(false);
+            }
+        }
+
+        if (slug) {
+            buscarLoja();
+        }
+    }, [slug]);
 
     function formatarPreco(valor) {
         return Number(valor || 0).toLocaleString("pt-BR", {
@@ -46,14 +99,259 @@ const Finalizar = () => {
         });
     }
 
-    function confirmarPedido() {
-        if (itens.length === 0) {
-            alert("Seu carrinho está vazio.");
+    function alterarCliente(campo, valor) {
+        setCliente((atual) => ({
+            ...atual,
+            [campo]: valor,
+        }));
+    }
+
+    function alterarEndereco(campo, valor) {
+        setEndereco((atual) => ({
+            ...atual,
+            [campo]: valor,
+        }));
+        // Invalida a cotação anterior sempre que o endereço mudar.
+        setFreteCalculado(null);
+        setErroFrete("");
+    }
+
+    // Calcula o frete automaticamente quando os campos obrigatórios estiverem preenchidos.
+    useEffect(() => {
+        if (tipoEntrega !== "entrega" || !slug) {
+            setFreteCalculado(null);
+            setCalculandoFrete(false);
+            setErroFrete("");
             return;
         }
 
-        alert("Pedido pronto para ser confirmado!");
+        const camposObrigatorios = [
+            "cep", "estado", "cidade", "bairro", "logradouro", "numero",
+        ];
+        const enderecoCompleto = camposObrigatorios.every(
+            (campo) => String(endereco[campo] || "").trim()
+        );
+
+        setFreteCalculado(null);
+        setErroFrete("");
+
+        if (!enderecoCompleto) {
+            setCalculandoFrete(false);
+            return;
+        }
+
+        let cancelado = false;
+        setCalculandoFrete(true);
+
+        const timeout = setTimeout(async () => {
+            try {
+                const resposta = await api(`/api/publico/lojas/${slug}/frete`, {
+                    method: "POST",
+                    body: JSON.stringify(endereco),
+                });
+
+                const dados = await resposta.json().catch(() => null);
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        dados?.message || dados?.mensagem || dados?.detail ||
+                        "Não foi possível calcular o frete para este endereço."
+                    );
+                }
+
+                if (!cancelado) {
+                    setFreteCalculado(dados);
+                }
+            } catch (error) {
+                if (!cancelado) {
+                    setErroFrete(error.message || "Erro ao calcular o frete.");
+                }
+            } finally {
+                if (!cancelado) {
+                    setCalculandoFrete(false);
+                }
+            }
+        }, 600);
+
+        return () => {
+            cancelado = true;
+            clearTimeout(timeout);
+        };
+    }, [tipoEntrega, slug, endereco]);
+
+    async function confirmarPedido() {
+        setErro("");
+
+        if (itens.length === 0) {
+            setErro("Seu carrinho está vazio.");
+            return;
+        }
+
+        if (!cliente.nome.trim() || !cliente.telefone.trim()) {
+            setErro("Informe seu nome e telefone.");
+            return;
+        }
+
+        if (!lojaId) {
+            setErro("Não foi possível identificar a loja.");
+            return;
+        }
+
+        if (tipoEntrega === "entrega") {
+            const camposObrigatorios = [
+                "cep",
+                "estado",
+                "cidade",
+                "bairro",
+                "logradouro",
+                "numero",
+            ];
+
+            const enderecoIncompleto = camposObrigatorios.some(
+                (campo) => !String(endereco[campo] || "").trim()
+            );
+
+            if (enderecoIncompleto) {
+                setErro("Preencha todos os campos obrigatórios do endereço.");
+                return;
+            }
+
+            if (calculandoFrete || !freteCalculado) {
+                setErro("Aguarde o cálculo do frete antes de finalizar o pedido.");
+                return;
+            }
+        }
+
+        const payload = {
+            nomeCliente: cliente.nome.trim(),
+            telefoneCliente: cliente.telefone.trim(),
+
+            modalidade:
+                tipoEntrega === "entrega"
+                    ? "ENTREGA"
+                    : "RETIRADA",
+
+            endereco:
+                tipoEntrega === "entrega"
+                    ? endereco
+                    : null,
+
+            observacoes: observacoes.trim(),
+
+            itens: itens.map((item) => ({
+                variacaoProdutoId: Number(item.variacaoProdutoId),
+                quantidade: Number(item.quantidade),
+            })),
+        };
+
+        try {
+            setEnviando(true);
+
+            const resposta = await api(
+                `/api/lojas/${lojaId}/pedidos/vitrine`,
+                {
+                    method: "POST",
+                    publico: true,
+                    body: JSON.stringify(payload),
+                }
+            );
+
+            const dados = await resposta.json().catch(() => null);
+
+            if (!resposta.ok) {
+                throw new Error(
+                    dados?.message ||
+                    dados?.mensagem ||
+                    dados?.detail ||
+                    "Não foi possível finalizar seu pedido."
+                );
+            }
+
+            setPedidoCriado(dados);
+            limparCarrinho();
+
+        } catch (error) {
+            setErro(error.message || "Erro ao criar pedido.");
+        } finally {
+            setEnviando(false);
+        }
     }
+
+    // Tela de confirmação
+    if (pedidoCriado) {
+        return (
+            <div className="min-h-screen bg-gray-50 px-4 pt-10 font-['Poppins'] lg:px-8">
+                <Navbar />
+
+                <main className="mx-auto max-w-2xl pt-20 pb-10">
+                    <section className="rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+
+                        <div className="mx-auto mb-5 flex size-20 items-center justify-center rounded-full bg-green-100">
+                            <PackageCheck size={42} className="text-green-600" />
+                        </div>
+
+                        <h1 className="text-2xl font-bold text-gray-900">
+                            Pedido realizado!
+                        </h1>
+
+                        <p className="mt-2 text-gray-500">
+                            Seu pedido foi enviado para a loja com sucesso.
+                        </p>
+
+                        <div className="my-7 rounded-xl bg-gray-50 p-5">
+                            <p className="text-sm text-gray-500">
+                                Número do pedido
+                            </p>
+
+                            <p className="mt-1 text-xl font-bold text-temp-1">
+                                {pedidoCriado.numeroPedido}
+                            </p>
+
+                            <div className="my-4 border-t border-gray-200" />
+
+                            <div className="flex justify-between text-sm">
+                                <span className="text-gray-500">Subtotal</span>
+                                <strong>
+                                    {formatarPreco(pedidoCriado.valorSubtotal)}
+                                </strong>
+                            </div>
+
+                            <div className="mt-3 flex justify-between text-sm">
+                                <span className="text-gray-500">Frete</span>
+                                <strong>
+                                    {formatarPreco(pedidoCriado.valorFrete)}
+                                </strong>
+                            </div>
+
+                            <div className="mt-4 flex justify-between text-lg">
+                                <span className="font-bold">Total</span>
+                                <strong className="text-temp-1">
+                                    {formatarPreco(pedidoCriado.valorTotal)}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <p className="mb-6 text-sm text-gray-500">
+                            Status: {pedidoCriado.status}
+                        </p>
+
+                        <Link
+                            to={`/${slug}`}
+                            className="inline-flex items-center justify-center rounded-xl bg-temp-1 px-6 py-3 font-bold text-white transition hover:brightness-90"
+                        >
+                            Voltar para a loja
+                        </Link>
+
+                    </section>
+                </main>
+            </div>
+        );
+    }
+
+    const valorFrete = tipoEntrega === "retirada"
+        ? 0
+        : Number(freteCalculado?.valorFrete ?? 0);
+    const valorTotal = Number(total || 0) + valorFrete;
 
     return (
         <div className="min-h-screen bg-gray-50 px-4 pt-10 font-['Poppins'] lg:px-8">
@@ -61,12 +359,10 @@ const Finalizar = () => {
             <Navbar />
 
             <main className="pt-15 pb-10">
-
                 <div className="mx-auto max-w-6xl">
 
                     {/* Cabeçalho */}
                     <div className="mb-6">
-
                         <Link
                             to={`/${slug}/cart`}
                             className="mb-4 inline-flex items-center gap-2 text-sm text-gray-600 transition hover:text-temp-1"
@@ -80,16 +376,58 @@ const Finalizar = () => {
                         </h1>
 
                         <p className="mt-1 text-sm text-gray-500">
-                            Revise as informações, escolha a forma de entrega e o pagamento.
+                            Informe seus dados e escolha a forma de recebimento.
                         </p>
-
                     </div>
 
-                    {/* Conteúdo principal */}
                     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
 
                         {/* Coluna esquerda */}
                         <div className="flex flex-col gap-5">
+
+                            {/* Dados do cliente */}
+                            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+
+                                <h2 className="mb-5 text-lg font-bold text-gray-900">
+                                    Dados do cliente
+                                </h2>
+
+                                <div className="flex flex-col gap-4">
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                                            Nome completo *
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            value={cliente.nome}
+                                            onChange={(e) =>
+                                                alterarCliente("nome", e.target.value)
+                                            }
+                                            placeholder="Digite seu nome"
+                                            className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-temp-1"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                                            Telefone / WhatsApp *
+                                        </label>
+
+                                        <input
+                                            type="tel"
+                                            value={cliente.telefone}
+                                            onChange={(e) =>
+                                                alterarCliente("telefone", e.target.value)
+                                            }
+                                            placeholder="(81) 99999-9999"
+                                            className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-temp-1"
+                                        />
+                                    </div>
+
+                                </div>
+                            </section>
 
                             {/* Entrega ou retirada */}
                             <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -98,28 +436,23 @@ const Finalizar = () => {
                                     <Truck className="text-temp-1" size={25} />
 
                                     <h2 className="text-lg font-bold text-gray-900">
-                                        1. Entrega ou Retirada
+                                        Entrega ou Retirada
                                     </h2>
                                 </div>
 
-                                {/* Opções de entrega */}
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
-                                    {/* Entrega */}
                                     <button
                                         type="button"
                                         onClick={() => setTipoEntrega("entrega")}
-                                        className={`flex cursor-pointer items-center justify-between rounded-xl border-2 p-4 text-left transition ${tipoEntrega === "entrega"
-                                            ? "border-temp-1 bg-red-50/40"
-                                            : "border-gray-200 hover:border-temp-1"
-                                            }`}
+                                        className={`flex cursor-pointer items-center justify-between rounded-xl border-2 p-4 text-left transition ${
+                                            tipoEntrega === "entrega"
+                                                ? "border-temp-1 bg-red-50/40"
+                                                : "border-gray-200 hover:border-temp-1"
+                                        }`}
                                     >
                                         <div className="flex items-center gap-3">
-
-                                            <Truck
-                                                size={25}
-                                                className="shrink-0 text-temp-1"
-                                            />
+                                            <Truck size={25} className="shrink-0 text-temp-1" />
 
                                             <div>
                                                 <h3 className="font-bold text-gray-900">
@@ -130,33 +463,28 @@ const Finalizar = () => {
                                                     Receba no seu endereço
                                                 </p>
                                             </div>
-
                                         </div>
 
                                         {tipoEntrega === "entrega" ? (
-                                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-temp-1 text-white">
+                                            <span className="flex size-6 items-center justify-center rounded-full bg-temp-1 text-white">
                                                 <Check size={15} />
                                             </span>
                                         ) : (
-                                            <Circle size={23} className="shrink-0 text-gray-300" />
+                                            <Circle size={23} className="text-gray-300" />
                                         )}
-
                                     </button>
 
-                                    {/* Retirada */}
                                     <button
                                         type="button"
                                         onClick={() => setTipoEntrega("retirada")}
-                                        className={`flex items-center cursor-pointer justify-between rounded-xl border-2 p-4 text-left transition ${tipoEntrega === "retirada"
-                                            ? "border-temp-1 bg-red-50/40"
-                                            : "border-gray-200 hover:border-temp-1"
-                                            }`}
+                                        className={`flex cursor-pointer items-center justify-between rounded-xl border-2 p-4 text-left transition ${
+                                            tipoEntrega === "retirada"
+                                                ? "border-temp-1 bg-red-50/40"
+                                                : "border-gray-200 hover:border-temp-1"
+                                        }`}
                                     >
                                         <div className="flex items-center gap-3">
-
-                                            <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-gray-50">
-                                                <Store size={23} className="text-temp-1" />
-                                            </div>
+                                            <Store size={25} className="shrink-0 text-temp-1" />
 
                                             <div>
                                                 <h3 className="font-bold text-gray-900">
@@ -167,26 +495,24 @@ const Finalizar = () => {
                                                     Retire em nosso ponto físico
                                                 </p>
                                             </div>
-
                                         </div>
 
                                         {tipoEntrega === "retirada" ? (
-                                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-temp-1 text-white">
+                                            <span className="flex size-6 items-center justify-center rounded-full bg-temp-1 text-white">
                                                 <Check size={15} />
                                             </span>
                                         ) : (
-                                            <Circle size={23} className="shrink-0 text-gray-300" />
+                                            <Circle size={23} className="text-gray-300" />
                                         )}
-
                                     </button>
 
                                 </div>
 
-                                {/* Endereço */}
+                                {/* Endereço estruturado */}
                                 {tipoEntrega === "entrega" && (
-                                    <div className="mt-5">
+                                    <div className="mt-6">
 
-                                        <div className="mb-3 flex items-center gap-2">
+                                        <div className="mb-4 flex items-center gap-2">
                                             <MapPin size={20} className="text-temp-1" />
 
                                             <h3 className="font-bold text-gray-900">
@@ -194,51 +520,36 @@ const Finalizar = () => {
                                             </h3>
                                         </div>
 
-                                        <div className="flex flex-col justify-between gap-3 rounded-xl border border-gray-200 p-4 sm:flex-row sm:items-center">
+                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
-                                            {editandoEndereco ? (
-                                                <div className="flex-1">
+                                            {[
+                                                { campo: "cep", label: "CEP *", placeholder: "00000-000" },
+                                                { campo: "estado", label: "Estado *", placeholder: "PE" },
+                                                { campo: "cidade", label: "Cidade *", placeholder: "Recife" },
+                                                { campo: "bairro", label: "Bairro *", placeholder: "Boa Viagem" },
+                                                { campo: "logradouro", label: "Rua / Logradouro *", placeholder: "Nome da rua" },
+                                                { campo: "numero", label: "Número *", placeholder: "123" },
+                                                { campo: "complemento", label: "Complemento", placeholder: "Apartamento, bloco..." },
+                                                { campo: "pontoReferencia", label: "Ponto de referência", placeholder: "Próximo a..." },
+                                            ].map((campo) => (
+                                                <div key={campo.campo}>
+                                                    <label className="mb-1 block text-sm font-medium text-gray-700">
+                                                        {campo.label}
+                                                    </label>
+
                                                     <input
                                                         type="text"
-                                                        value={endereco}
-                                                        onChange={(e) => setEndereco(e.target.value)}
-                                                        className="w-full rounded-lg border border-gray-300 p-2 text-sm outline-none focus:border-temp-1"
-                                                        placeholder="Digite seu endereço"
+                                                        value={endereco[campo.campo]}
+                                                        onChange={(e) =>
+                                                            alterarEndereco(campo.campo, e.target.value)
+                                                        }
+                                                        placeholder={campo.placeholder}
+                                                        className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-temp-1"
                                                     />
                                                 </div>
-                                            ) : (
-                                                <div className="flex items-center gap-3">
-                                                    <MapPin
-                                                        size={22}
-                                                        className="shrink-0 text-temp-1"
-                                                    />
-
-                                                    <p className="text-sm text-gray-700">
-                                                        {endereco}
-                                                    </p>
-                                                </div>
-                                            )}
-
-                                            <button
-                                                type="button"
-                                                onClick={() => setEditandoEndereco(!editandoEndereco)}
-                                                className="flex shrink-0 cursor-pointer items-center gap-2 text-sm font-bold text-temp-1 hover:underline"
-                                            >
-                                                {editandoEndereco ? (
-                                                    <>
-                                                        <Check size={16} />
-                                                        Salvar
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Pencil size={16} />
-                                                        Alterar
-                                                    </>
-                                                )}
-                                            </button>
+                                            ))}
 
                                         </div>
-
                                     </div>
                                 )}
 
@@ -262,170 +573,68 @@ const Finalizar = () => {
 
                             </section>
 
-                            {/* Forma de pagamento */}
+                            {/* Pagamento */}
                             <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
 
-                                <div className="mb-5 flex items-center gap-2">
+                                <div className="mb-4 flex items-center gap-2">
                                     <CreditCard size={25} className="text-temp-1" />
 
                                     <h2 className="text-lg font-bold text-gray-900">
-                                        2. Forma de Pagamento
+                                        Forma de pagamento
                                     </h2>
                                 </div>
 
-                                <div className="flex flex-col gap-3">
+                                <div className="rounded-xl border-2 border-temp-1 bg-red-50/40 p-4">
+                                    <div className="flex items-center gap-3">
 
-                                    {/* Pagamento na entrega */}
-                                    <button
-                                        type="button"
-                                        onClick={() => setFormaPagamento("entrega")}
-                                        className={`flex cursor-pointer items-center justify-between rounded-xl border-2 p-4 text-left transition ${formaPagamento === "entrega"
-                                            ? "border-temp-1 bg-red-50/40"
-                                            : "border-gray-200 hover:border-temp-1"
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-3">
-
-                                            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-gray-50">
-                                                <CreditCard size={23} className="text-temp-1" />
-                                            </div>
-
-                                            <div>
-                                                <h3 className="font-bold text-gray-900">
-                                                    Pagamento na entrega
-                                                </h3>
-
-                                                <p className="text-xs text-gray-500">
-                                                    Pague em dinheiro ou cartão ao receber o pedido.
-                                                </p>
-                                            </div>
-
-                                        </div>
-
-                                        {formaPagamento === "entrega" ? (
-                                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-temp-1 text-white">
-                                                <Check size={15} />
-                                            </span>
+                                        {tipoEntrega === "entrega" ? (
+                                            <Truck size={25} className="text-temp-1" />
                                         ) : (
-                                            <Circle size={23} className="shrink-0 text-gray-300" />
+                                            <Store size={25} className="text-temp-1" />
                                         )}
 
-                                    </button>
+                                        <div>
+                                            <h3 className="font-bold text-gray-900">
+                                                {tipoEntrega === "entrega"
+                                                    ? "Pagamento na entrega"
+                                                    : "Pagamento na retirada"}
+                                            </h3>
 
-                                    {/* Entrada + restante */}
-                                    <button
-                                        type="button"
-                                        onClick={() => setFormaPagamento("entrada")}
-                                        className={`flex items-center cursor-pointer justify-between rounded-xl border-2 p-4 text-left transition ${formaPagamento === "entrada"
-                                            ? "border-temp-1 bg-red-50/40"
-                                            : "border-gray-200 hover:border-temp-1"
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-3">
-
-                                            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-gray-50">
-                                                <CreditCard size={23} className="text-temp-1" />
-                                            </div>
-
-                                            <div>
-                                                <h3 className="font-bold text-gray-900">
-                                                    Entrada + restante na entrega
-                                                </h3>
-
-                                                <p className="text-xs text-gray-500">
-                                                    Pague uma parte agora e o restante ao receber.
-                                                </p>
-                                            </div>
-
+                                            <p className="text-xs text-gray-500">
+                                                {tipoEntrega === "entrega"
+                                                    ? "Pague ao receber seu pedido."
+                                                    : "Pague no momento da retirada na loja."}
+                                            </p>
                                         </div>
-
-                                        {formaPagamento === "entrada" ? (
-                                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-temp-1 text-white">
-                                                <Check size={15} />
-                                            </span>
-                                        ) : (
-                                            <Circle size={23} className="shrink-0 text-gray-300" />
-                                        )}
-
-                                    </button>
-
-                                    {/* Pagamento na retirada */}
-                                    <button
-                                        type="button"
-                                        onClick={() => setFormaPagamento("retirada")}
-                                        className={`flex items-center cursor-pointer justify-between rounded-xl border-2 p-4 text-left transition ${formaPagamento === "retirada"
-                                            ? "border-temp-1 bg-red-50/40"
-                                            : "border-gray-200 hover:border-temp-1"
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-3">
-
-                                            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-gray-50">
-                                                <Store size={23} className="text-temp-1" />
-                                            </div>
-
-                                            <div>
-                                                <h3 className="font-bold text-gray-900">
-                                                    Pagamento na retirada
-                                                </h3>
-
-                                                <p className="text-xs text-gray-500">
-                                                    Pague no momento da retirada na loja.
-                                                </p>
-                                            </div>
-
-                                        </div>
-
-                                        {formaPagamento === "retirada" ? (
-                                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-temp-1 text-white">
-                                                <Check size={15} />
-                                            </span>
-                                        ) : (
-                                            <Circle size={23} className="shrink-0 text-gray-300" />
-                                        )}
-
-                                    </button>
-
+                                    </div>
                                 </div>
 
-                                {/* Valor da entrada */}
-                                {formaPagamento === "entrada" && (
-                                    <div className="mt-5 flex flex-col gap-3 rounded-xl bg-bege p-4 sm:flex-row sm:items-center">
+                                <p className="mt-3 text-xs text-gray-500">
+                                    A modalidade de pagamento será definida conforme a forma de recebimento escolhida.
+                                </p>
 
-                                        <label className="font-bold text-sm text-gray-800">
-                                            Valor da entrada (opcional)
-                                        </label>
+                            </section>
 
-                                        <div className="flex items-center overflow-hidden rounded-lg border border-gray-300 bg-white">
+                            {/* Observações */}
+                            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
 
-                                            <span className="border-r border-gray-200 px-3 py-3 text-sm text-gray-600">
-                                                R$
-                                            </span>
+                                <h2 className="mb-3 font-bold text-gray-900">
+                                    Observações do pedido
+                                </h2>
 
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                max={valorTotal}
-                                                value={valorEntrada}
-                                                onChange={(e) => setValorEntrada(e.target.value)}
-                                                placeholder="0,00"
-                                                className="w-full min-w-0 px-3 py-3 text-sm outline-none"
-                                            />
-
-                                        </div>
-
-                                        <span className="text-xs text-gray-500">
-                                            Ex.: R$ 50,00
-                                        </span>
-
-                                    </div>
-                                )}
+                                <textarea
+                                    value={observacoes}
+                                    onChange={(e) => setObservacoes(e.target.value)}
+                                    rows={3}
+                                    placeholder="Alguma informação adicional para a loja?"
+                                    className="w-full resize-none rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-temp-1"
+                                />
 
                             </section>
 
                         </div>
 
-                        {/* Coluna direita - Resumo */}
+                        {/* Coluna direita */}
                         <aside className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm lg:sticky lg:top-6">
 
                             <div className="flex items-center gap-3 border-b border-gray-200 p-5">
@@ -438,14 +647,10 @@ const Finalizar = () => {
 
                             <div className="p-5">
 
-                                {/* Produtos */}
                                 <div className="flex flex-col gap-5">
 
                                     {itens.map((produto) => (
-                                        <div
-                                            key={produto.id}
-                                            className="flex gap-4"
-                                        >
+                                        <div key={produto.variacaoProdutoId} className="flex gap-4">
 
                                             <img
                                                 src={produto.imagem || produto.img || "/images/sem-imagem.png"}
@@ -454,7 +659,6 @@ const Finalizar = () => {
                                             />
 
                                             <div className="min-w-0 flex-1">
-
                                                 <h3 className="font-bold text-gray-900">
                                                     {produto.nome}
                                                 </h3>
@@ -465,10 +669,15 @@ const Finalizar = () => {
                                                     </p>
                                                 )}
 
-                                                <p className="mt-3 text-sm text-gray-500">
+                                                {produto.cor && (
+                                                    <p className="text-sm text-gray-500">
+                                                        Cor: {produto.cor}
+                                                    </p>
+                                                )}
+
+                                                <p className="mt-2 text-sm text-gray-500">
                                                     Quantidade: {produto.quantidade}
                                                 </p>
-
                                             </div>
 
                                             <span className="shrink-0 text-sm font-bold text-gray-900">
@@ -490,7 +699,6 @@ const Finalizar = () => {
 
                                 <div className="my-5 border-t border-gray-200" />
 
-                                {/* Valores */}
                                 <div className="flex flex-col gap-4">
 
                                     <div className="flex items-center justify-between text-sm">
@@ -505,23 +713,41 @@ const Finalizar = () => {
 
                                     <div className="flex items-center justify-between text-sm">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-medium text-gray-700">
-                                                Frete
-                                            </span>
-
+                                            <span className="font-medium text-gray-700">Frete</span>
                                             <Info size={16} className="text-gray-500" />
                                         </div>
 
-                                        <span className="font-bold text-green-600">
-                                            {formatarPreco(frete)}
+                                        <span className="font-bold text-gray-900">
+                                            {tipoEntrega === "retirada"
+                                                ? "Grátis"
+                                                : calculandoFrete
+                                                    ? "Calculando..."
+                                                    : freteCalculado
+                                                        ? formatarPreco(freteCalculado.valorFrete)
+                                                        : "Informe o endereço"}
                                         </span>
                                     </div>
+
+                                    {tipoEntrega === "entrega" && freteCalculado && (
+                                        <div className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+                                            <p className="font-semibold">Frete calculado com sucesso</p>
+                                            <p>
+                                                Prazo estimado: {freteCalculado.prazoMinimoDias} a {freteCalculado.prazoMaximoDias} dias
+                                            </p>
+                                            {freteCalculado.distanciaKm != null && (
+                                                <p>Distância: {Number(freteCalculado.distanciaKm).toLocaleString("pt-BR")} km</p>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {tipoEntrega === "entrega" && erroFrete && (
+                                        <p className="text-sm text-red-600">{erroFrete}</p>
+                                    )}
 
                                 </div>
 
                                 <div className="my-5 border-t border-gray-200" />
 
-                                {/* Total */}
                                 <div className="flex items-center justify-between">
                                     <span className="text-xl font-bold text-gray-900">
                                         Total
@@ -532,20 +758,40 @@ const Finalizar = () => {
                                     </span>
                                 </div>
 
-                                {/* Confirmar pedido */}
+                                {erro && (
+                                    <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                                        {erro}
+                                    </div>
+                                )}
+
                                 <button
                                     type="button"
                                     onClick={confirmarPedido}
-                                    disabled={itens.length === 0}
-                                    className="mt-7 cursor-pointer flex w-full items-center justify-center gap-3 rounded-xl bg-temp-1 px-5 py-4 font-bold text-white transition hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-50"
+                                    disabled={
+                                        itens.length === 0 ||
+                                        enviando ||
+                                        carregandoLoja ||
+                                        !lojaId ||
+                                        (tipoEntrega === "entrega" && (!freteCalculado || calculandoFrete))
+                                    }
+                                    className="mt-7 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-temp-1 px-5 py-4 font-bold text-white transition hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    <Check size={22} />
-                                    Confirmar Pedido
+                                    {enviando ? (
+                                        <>
+                                            <LoaderCircle size={22} className="animate-spin" />
+                                            Enviando pedido...
+                                        </>
+                                    ) : carregandoLoja ? (
+                                        "Carregando loja..."
+                                    ) : (
+                                        <>
+                                            <Check size={22} />
+                                            Confirmar Pedido
+                                        </>
+                                    )}
                                 </button>
 
-                                {/* Compra segura */}
                                 <div className="mt-6 flex flex-col items-center text-center">
-
                                     <div className="flex items-center gap-2 font-bold text-gray-800">
                                         <Lock size={19} className="text-temp-1" />
                                         <span>Compra segura</span>
@@ -554,17 +800,13 @@ const Finalizar = () => {
                                     <p className="mt-1 text-xs text-gray-500">
                                         Seus dados estão protegidos.
                                     </p>
-
                                 </div>
 
                             </div>
-
                         </aside>
 
                     </div>
-
                 </div>
-
             </main>
         </div>
     );

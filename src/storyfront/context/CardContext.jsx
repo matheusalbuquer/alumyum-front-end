@@ -3,6 +3,41 @@ import { createContext, useContext, useState } from "react";
 
 const CartContext = createContext(null);
 
+const BACKEND_URL = "http://localhost:8080";
+
+// Extrai a URL independentemente do formato recebido
+function resolverImagem(imagem) {
+    if (!imagem) return "";
+
+    const url = typeof imagem === "string"
+        ? imagem
+        : imagem.src ||
+          imagem.url ||
+          imagem.imagemUrl ||
+          imagem.caminho ||
+          imagem.path ||
+          "";
+
+    if (!url) return "";
+
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+        return url;
+    }
+
+    return `${BACKEND_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
+function obterImagemProduto(produto) {
+    const imagem =
+        produto.imagemUrl ||
+        produto.imagem ||
+        produto.img ||
+        produto.imagens?.[0] ||
+        "";
+
+    return resolverImagem(imagem);
+}
+
 export function CartProvider({ children }) {
     const [itens, setItens] = useState([]);
 
@@ -12,7 +47,7 @@ export function CartProvider({ children }) {
             return;
         }
 
-        if (!variacao.ativo || Number(variacao.estoque) <= 0) {
+        if (variacao.ativo === false || Number(variacao.estoque) <= 0) {
             alert("Esta variação está indisponível.");
             return;
         }
@@ -26,10 +61,12 @@ export function CartProvider({ children }) {
 
         const variacaoId = variacao.id;
         const estoque = Number(variacao.estoque);
+        const imagem = obterImagemProduto(produto);
 
         setItens((atuais) => {
             const existente = atuais.find(
-                item => String(item.variacaoProdutoId) === String(variacaoId)
+                item =>
+                    String(item.variacaoProdutoId) === String(variacaoId)
             );
 
             if (existente) {
@@ -40,7 +77,11 @@ export function CartProvider({ children }) {
 
                 return atuais.map(item =>
                     String(item.variacaoProdutoId) === String(variacaoId)
-                        ? { ...item, quantidade: item.quantidade + 1 }
+                        ? {
+                            ...item,
+                            quantidade: item.quantidade + 1,
+                            imagem: item.imagem || imagem
+                        }
                         : item
                 );
             }
@@ -53,7 +94,7 @@ export function CartProvider({ children }) {
                     variacaoProdutoId: variacaoId,
                     nome: produto.nome,
                     preco: Number(variacao.preco ?? produto.preco ?? 0),
-                    imagem: produto.imagemUrl || produto.imagem || "",
+                    imagem,
                     estoque,
                     sku: variacao.sku,
                     tamanho: variacao.tamanho,
@@ -106,16 +147,18 @@ export function CartProvider({ children }) {
     const lojaSlug = itens[0]?.lojaSlug ?? null;
 
     return (
-        <CartContext.Provider value={{
-            itens,
-            lojaSlug,
-            total,
-            quantidadeTotal,
-            adicionarAoCarrinho,
-            removerDoCarrinho,
-            alterarQuantidade,
-            limparCarrinho
-        }}>
+        <CartContext.Provider
+            value={{
+                itens,
+                lojaSlug,
+                total,
+                quantidadeTotal,
+                adicionarAoCarrinho,
+                removerDoCarrinho,
+                alterarQuantidade,
+                limparCarrinho
+            }}
+        >
             {children}
         </CartContext.Provider>
     );

@@ -1,3 +1,4 @@
+
 function ConversationItem({
   name,
   message,
@@ -6,42 +7,66 @@ function ConversationItem({
   onClick,
   selected,
 }) {
+  const nomeContato = String(name ?? "Cliente");
+
+  const iniciais = nomeContato
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-3 border-b border-slate-800 px-4 py-4 text-left transition ${
-        selected
-          ? "bg-slate-800"
-          : "hover:bg-slate-800/60"
-      }`}
+      className={`
+        group relative flex w-full items-center gap-3
+        px-3 py-3 text-left
+        transition-colors duration-150
+        ${selected
+          ? "bg-[#f0f2f5]"
+          : "bg-white hover:bg-[#f5f6f6]"
+        }
+      `}
     >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
-        {String(name ?? "?").charAt(0).toUpperCase()}
+      {/* Avatar */}
+      <div className="relative flex h-[49px] w-[49px] shrink-0 items-center justify-center rounded-full bg-[#dfe5e7] text-lg font-medium text-[#54656f]">
+        {iniciais}
+
+        {/* Indicador visual */}
+        {unread > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#25d366]" />
+        )}
       </div>
 
-      <div className="min-w-0 flex-1">
+      {/* Informações */}
+      <div className="min-w-0 flex-1 border-b border-[#e9edef] py-1 group-last:border-b-0">
+
+        {/* Nome e horário */}
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-medium text-white">
-            {name}
+          <span className="truncate text-[15px] font-normal text-[#111b21]">
+            {nomeContato}
           </span>
 
-          <span className="shrink-0 text-xs text-slate-500">
-            {time}
-          </span>
+          {time && (
+            <span className="shrink-0 text-[11px] text-[#667781]">
+              {time}
+            </span>
+          )}
         </div>
 
+        {/* Última mensagem e notificações */}
         <div className="mt-1 flex items-center justify-between gap-2">
-          <p className="truncate text-sm text-slate-400">
-            {message}
+          <p className="truncate text-[13px] text-[#667781]">
+            {message || "Nenhuma mensagem"}
           </p>
 
           {unread > 0 && (
-            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold text-white">
+            <span className="flex h-[20px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#25d366] px-1.5 text-[11px] font-semibold text-white">
               {unread}
             </span>
           )}
         </div>
+
       </div>
     </button>
   );

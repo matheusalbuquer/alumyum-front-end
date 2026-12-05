@@ -110,18 +110,14 @@ export default function Cart() {
 
                                             {/* Imagem */}
                                             <img
-                                                src={
-                                                    produto.imagem ||
-                                                    "/images/sem-imagem.png"
-                                                }
-                                                alt={produto.nome}
-                                                onError={(e) => {
-                                                    e.currentTarget.onerror = null;
-                                                    e.currentTarget.src =
-                                                        "/images/sem-imagem.png";
-                                                }}
-                                                className="h-28 w-full rounded-lg object-contain sm:w-28"
-                                            />
+                                                        src={produto.imagem || "/images/sem-imagem.png"}
+                                                        alt={produto.nome}
+                                                        onError={(e) => {
+                                                            e.currentTarget.onerror = null;
+                                                            e.currentTarget.src = "/images/sem-imagem.png";
+                                                        }}
+                                                        className="h-28 w-full rounded-lg object-contain bg-white sm:w-28"
+                                                    />
 
                                             <div className="flex flex-1 flex-col justify-between">
 

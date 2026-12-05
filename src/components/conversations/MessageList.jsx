@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import MessageBubble from "./MessageBubble";
 import { listarMensagens } from "../../services/conversaService";
 
@@ -7,6 +7,40 @@ function MessageList({ conversaId }) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const scrollContainerRef = useRef(null);
+  const isAtBottomRef = useRef(true);
+  const shouldScrollRef = useRef(false);
+
+  // Detecta se o usuário está no final da conversa
+  function handleScroll() {
+    const container = scrollContainerRef.current;
+
+    if (!container) return;
+
+    const distancia =
+      container.scrollHeight -
+      container.scrollTop -
+      container.clientHeight;
+
+    isAtBottomRef.current = distancia < 100;
+  }
+
+  // Desce somente quando necessário
+  useEffect(() => {
+    if (shouldScrollRef.current) {
+      const container = scrollContainerRef.current;
+
+      if (container) {
+        container.scrollTo({
+          top: container.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+
+      shouldScrollRef.current = false;
+    }
+  }, [messages]);
 
   useEffect(() => {
     if (!conversaId) {
@@ -18,6 +52,14 @@ function MessageList({ conversaId }) {
     let ativo = true;
     let carregando = false;
 
+    // Ao trocar de conversa, inicia no final
+    isAtBottomRef.current = true;
+    shouldScrollRef.current = false;
+
+    setMessages([]);
+    setLoading(true);
+    setError("");
+
     async function carregarMensagens() {
       if (carregando || !ativo) return;
 
@@ -28,12 +70,13 @@ function MessageList({ conversaId }) {
 
         if (!ativo) return;
 
-        
-        const mensagensFormatadas = dados.map((mensagem) => ({
+        const mensagensFormatadas = (
+          Array.isArray(dados) ? dados : []
+        ).map((mensagem) => ({
           ...mensagem,
           id: mensagem.id,
           text: mensagem.conteudo ?? "",
-          
+
           imageUrl: mensagem.imagemUrl
             ? mensagem.imagemUrl.startsWith("http")
               ? mensagem.imagemUrl
@@ -45,17 +88,39 @@ function MessageList({ conversaId }) {
           produtos: Array.isArray(mensagem.produtos)
             ? mensagem.produtos
             : [],
+
           sender:
-            mensagem.remetente === "CLIENTE" ? "customer" : "agent",
+            mensagem.remetente === "CLIENTE"
+              ? "customer"
+              : "agent",
+
           time: mensagem.createdAt
-            ? new Date(mensagem.createdAt).toLocaleTimeString("pt-BR", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })
+            ? new Date(mensagem.createdAt).toLocaleTimeString(
+                "pt-BR",
+                {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }
+              )
             : "",
         }));
 
-        setMessages(mensagensFormatadas);
+        setMessages((anteriores) => {
+          // Evita renderizações desnecessárias no polling
+          if (
+            JSON.stringify(anteriores) ===
+            JSON.stringify(mensagensFormatadas)
+          ) {
+            return anteriores;
+          }
+
+          // Só acompanha novas mensagens se o usuário
+          // já estiver próximo do final da conversa.
+          shouldScrollRef.current = isAtBottomRef.current;
+
+          return mensagensFormatadas;
+        });
+
         setError("");
       } catch (err) {
         console.error("Erro ao atualizar mensagens:", err);
@@ -72,7 +137,6 @@ function MessageList({ conversaId }) {
       }
     }
 
-    setLoading(true);
     carregarMensagens();
 
     const intervalo = setInterval(carregarMensagens, 3000);
@@ -85,33 +149,50 @@ function MessageList({ conversaId }) {
 
   if (!conversaId) {
     return (
-      <div className="flex flex-1 items-center justify-center text-slate-500">
-        Selecione uma conversa para visualizar as mensagens.
+      <div className="flex min-h-0 flex-1 items-center justify-center bg-[#efeae2]">
+        <p className="text-sm text-[#667781]">
+          Selecione uma conversa para visualizar as mensagens.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-6">
-      <div className="flex flex-col gap-3">
+    <div
+      ref={scrollContainerRef}
+      onScroll={handleScroll}
+      className="
+        relative min-h-0 flex-1 overflow-y-auto
+        bg-[#efeae2]
+        px-4 py-5
+        sm:px-8 sm:py-6
+      "
+    >
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-3">
+
         {loading && messages.length === 0 && (
-          <p className="text-sm text-slate-400">
+          <p className="py-8 text-center text-sm text-[#667781]">
             Carregando mensagens...
           </p>
         )}
 
         {error && (
-          <p className="text-sm text-red-400">{error}</p>
+          <p className="text-center text-sm text-red-500">
+            {error}
+          </p>
         )}
 
         {!loading && !error && messages.length === 0 && (
-          <p className="text-sm text-slate-400">
+          <p className="py-8 text-center text-sm text-[#667781]">
             Nenhuma mensagem encontrada.
           </p>
         )}
 
         {messages.map((message) => (
-          <MessageBubble key={message.id} message={message} />
+          <MessageBubble
+            key={message.id}
+            message={message}
+          />
         ))}
       </div>
     </div>

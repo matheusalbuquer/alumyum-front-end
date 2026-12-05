@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 
 import { useCarrinho } from "../../context/CardContext";
@@ -12,6 +12,22 @@ import GaleriaProduto from "../../components/produto/GaleriaProduto";
 import InformacoesProduto from "../../components/produto/InformaçõesProduto";
 import AbasProduto from "../../components/produto/AbasProduto";
 
+// URL do backend
+const BACKEND_URL = "http://localhost:8080";
+
+// Normaliza os caminhos das imagens
+function resolverImagem(url) {
+    if (!url) return "";
+
+    if (typeof url !== "string") return "";
+
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+        return url;
+    }
+
+    return `${BACKEND_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
 export default function ProductDetails() {
     const location = useLocation();
     const { slug, id } = useParams();
@@ -20,15 +36,46 @@ export default function ProductDetails() {
 
     const produto = location.state?.produto;
 
-    const variacoes = (produto?.variacoes || []).filter(
-        variacao => variacao.ativo !== false
+    // Prepara as imagens do produto
+    const imagensOriginais = (
+        Array.isArray(produto?.imagens) && produto.imagens.length > 0
+            ? produto.imagens
+            : [
+                produto?.imagemUrl ||
+                produto?.imagem ||
+                produto?.img
+            ].filter(Boolean)
     );
 
+    // Padroniza todas as imagens
+    const imagensProduto = imagensOriginais
+        .map((imagem, index) => {
+            const src = typeof imagem === "string"
+                ? imagem
+                : imagem?.src ||
+                  imagem?.url ||
+                  imagem?.imagemUrl ||
+                  imagem?.caminho ||
+                  imagem?.path;
+
+            return {
+                id: imagem?.id ?? index,
+                src: resolverImagem(src),
+                alt:
+                    imagem?.alt ||
+                    produto?.nome ||
+                    "Imagem do produto",
+            };
+        })
+        .filter(imagem => imagem.src);
+
+    // Estados
     const [imagemAtiva, setImagemAtiva] = useState(
-        produto?.imagemUrl ||
-        produto?.imagem ||
-        produto?.img ||
-        ""
+        () => imagensProduto[0] || null
+    );
+
+    const variacoes = (produto?.variacoes || []).filter(
+        variacao => variacao.ativo !== false
     );
 
     const [tamanhoSelecionado, setTamanhoSelecionado] = useState(
@@ -38,9 +85,22 @@ export default function ProductDetails() {
     const [quantidade, setQuantidade] = useState(1);
     const [favorito, setFavorito] = useState(false);
 
+    // Atualiza a imagem quando o produto mudar
+    useEffect(() => {
+        setImagemAtiva(imagensProduto[0] || null);
+    }, [produto]);
+
+    // Atualiza o tamanho quando o produto mudar
+    useEffect(() => {
+        setTamanhoSelecionado(variacoes[0]?.tamanho || "");
+        setQuantidade(1);
+    }, [produto]);
+
+    // Validação do produto
     if (!produto || String(produto.id) !== String(id)) {
         return (
             <main className="flex min-h-screen flex-col items-center justify-center bg-white px-4 text-center font-['Poppins']">
+
                 <h1 className="text-2xl font-bold text-[#211B1B]">
                     Produto não encontrado
                 </h1>
@@ -55,18 +115,10 @@ export default function ProductDetails() {
                 >
                     Voltar aos produtos
                 </Link>
+
             </main>
         );
     }
-
-    const imagensProduto =
-        Array.isArray(produto.imagens) && produto.imagens.length > 0
-            ? produto.imagens
-            : [
-                produto.imagemUrl ||
-                produto.imagem ||
-                produto.img
-            ].filter(Boolean);
 
     // Localiza a variação selecionada
     const variacaoSelecionada = variacoes.find(
@@ -87,11 +139,13 @@ export default function ProductDetails() {
         variacaoSelecionada?.estoque ?? 0
     );
 
+    // Alterar tamanho
     function alterarTamanho(tamanho) {
         setTamanhoSelecionado(tamanho);
         setQuantidade(1);
     }
 
+    // Alterar quantidade
     function alterarQuantidade(valor) {
         setQuantidade(atual =>
             Math.min(
@@ -101,6 +155,7 @@ export default function ProductDetails() {
         );
     }
 
+    // Adicionar ao carrinho
     function adicionarProduto() {
         if (!variacaoSelecionada) {
             alert("Selecione uma variação disponível.");
@@ -109,6 +164,11 @@ export default function ProductDetails() {
 
         if (estoqueDisponivel <= 0) {
             alert("Esta variação está sem estoque.");
+            return;
+        }
+
+        if (quantidade > estoqueDisponivel) {
+            alert("Quantidade maior que o estoque disponível.");
             return;
         }
 
@@ -121,10 +181,6 @@ export default function ProductDetails() {
         }
     }
 
-    function alternarFavorito() {
-        setFavorito(atual => !atual);
-    }
-
     return (
         <div className="min-h-screen bg-white">
 
@@ -134,6 +190,7 @@ export default function ProductDetails() {
 
             <main className="min-h-screen px-4 pb-10 pt-[90px] font-['Poppins'] lg:ml-[265px] lg:px-6">
 
+                {/* Breadcrumb */}
                 <BreadcrumbProduto
                     categoria={produto.categoria}
                     nome={produto.nome}
@@ -141,6 +198,7 @@ export default function ProductDetails() {
 
                 <section className="grid grid-cols-1 gap-8 lg:grid-cols-[1.05fr_1fr]">
 
+                    {/* Galeria */}
                     <GaleriaProduto
                         imagens={imagensProduto}
                         imagemAtiva={imagemAtiva}
@@ -150,14 +208,21 @@ export default function ProductDetails() {
                         desconto={produto.desconto}
                     />
 
+                    {/* Informações */}
                     <InformacoesProduto
                         produto={{
                             ...produto,
-                            preco: variacaoSelecionada?.preco ?? produto.preco,
+                            preco:
+                                variacaoSelecionada?.preco ??
+                                produto.preco,
+
                             estoque: estoqueDisponivel,
+
                             tamanhos: [
                                 ...new Set(
-                                    variacoes.map(v => v.tamanho).filter(Boolean)
+                                    variacoes
+                                        .map(v => v.tamanho)
+                                        .filter(Boolean)
                                 )
                             ]
                         }}
@@ -173,6 +238,7 @@ export default function ProductDetails() {
 
                 </section>
 
+                {/* Abas */}
                 <AbasProduto produto={produto} />
 
             </main>

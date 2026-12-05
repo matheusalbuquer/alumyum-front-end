@@ -22,32 +22,48 @@ function MessageBubble({ message }) {
     ? message.produtos
     : [];
 
+  const temConteudo = message.text || imageUrl || produtos.length > 0;
+
   return (
-    <div className={`flex ${isAgent ? "justify-end" : "justify-start"}`}>
+    <div
+      className={`flex w-full ${
+        isAgent ? "justify-end" : "justify-start"
+      }`}
+    >
       <div
-        className={`max-w-md overflow-hidden rounded-2xl px-4 py-3 ${
-          isAgent
-            ? "bg-blue-600 text-white"
-            : "bg-slate-800 text-slate-200"
-        }`}
+        className={`
+          relative w-fit max-w-[85%] min-w-[100px]
+          overflow-hidden rounded-xl
+          px-3 py-2 shadow-sm
+          sm:max-w-[70%] lg:max-w-[65%]
+          ${
+            isAgent
+              ? "rounded-tr-[4px] bg-[#d9fdd3] text-[#111b21]"
+              : "rounded-tl-[4px] bg-white text-[#111b21]"
+          }
+        `}
       >
+        {/* Texto */}
         {message.text && (
-          <p className="whitespace-pre-wrap break-words text-sm">
+          <p className="whitespace-pre-wrap break-words text-[14px] leading-[20px]">
             {message.text}
           </p>
         )}
 
+        {/* Imagem */}
         {imageUrl && (
           <a
             href={imageUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 block"
+            className={`block ${
+              temConteudo && message.text ? "mt-2" : ""
+            }`}
           >
             <img
               src={imageUrl}
               alt={message.imageName || "Imagem da mensagem"}
-              className="max-h-80 w-full rounded-lg object-contain"
+              className="max-h-[320px] w-full rounded-lg object-contain"
               loading="lazy"
               onError={(event) => {
                 console.error("Erro ao carregar imagem:", imageUrl);
@@ -57,19 +73,20 @@ function MessageBubble({ message }) {
           </a>
         )}
 
+        {/* Produtos */}
         {produtos.map((produto) => {
           const foto = resolverImagem(produto.imagemUrl);
 
           return (
             <div
               key={produto.id}
-              className="mt-3 overflow-hidden rounded-xl bg-white text-slate-900"
+              className="mt-2 w-full max-w-[290px] overflow-hidden rounded-lg border border-[#e9edef] bg-white text-[#111b21]"
             >
               {foto && (
                 <img
                   src={foto}
                   alt={produto.nome || "Produto"}
-                  className="max-h-64 w-full object-contain"
+                  className="max-h-[220px] w-full bg-white object-contain"
                   loading="lazy"
                   onError={(event) => {
                     console.error("Erro ao carregar foto:", foto);
@@ -79,12 +96,12 @@ function MessageBubble({ message }) {
               )}
 
               <div className="p-3">
-                <h3 className="font-semibold">
+                <h3 className="text-sm font-semibold">
                   {produto.nome}
                 </h3>
 
                 {produto.preco != null && (
-                  <p className="mt-1 font-bold">
+                  <p className="mt-1 text-base font-bold text-[#128c52]">
                     {Number(produto.preco).toLocaleString("pt-BR", {
                       style: "currency",
                       currency: "BRL",
@@ -93,7 +110,7 @@ function MessageBubble({ message }) {
                 )}
 
                 {produto.variacoes?.length > 0 && (
-                  <div className="mt-2 text-xs text-slate-600">
+                  <div className="mt-2 space-y-1 border-t border-[#e9edef] pt-2 text-xs text-[#667781]">
                     {produto.variacoes.map((variacao, index) => (
                       <p key={variacao.id ?? variacao.sku ?? index}>
                         {variacao.cor || "Cor não informada"}
@@ -110,13 +127,21 @@ function MessageBubble({ message }) {
           );
         })}
 
-        <span
-          className={`mt-1 block text-right text-[10px] ${
-            isAgent ? "text-blue-200" : "text-slate-500"
-          }`}
-        >
-          {message.time}
-        </span>
+        {/* Horário e confirmação */}
+        <div className="mt-1 flex items-center justify-end gap-1">
+          <span className="text-[10px] text-[#667781]">
+            {message.time}
+          </span>
+
+          {isAgent && (
+            <span
+              className="text-[13px] font-semibold text-[#53a5e0]"
+              title="Status de envio não confirmado pelo backend"
+            >
+              ✓
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

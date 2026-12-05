@@ -1,24 +1,27 @@
 
-
 import { Heart } from "lucide-react";
 
 export default function GaleriaProduto({
-    imagens,
+    imagens = [],
     imagemAtiva,
     setImagemAtiva,
     favorito,
     setFavorito,
     desconto,
 }) {
+    const imagemAtual = imagemAtiva || imagens[0];
+
     return (
         <div className="min-w-0">
 
             {/* Imagem principal */}
             <div className="relative flex min-h-[350px] items-center justify-center overflow-hidden rounded-2xl border border-[#EEE5E1] bg-[#F8F6F5] p-5 sm:min-h-[480px]">
 
-                <span className="absolute left-5 top-5 z-10 rounded-md bg-[#B51B00] px-3 py-1.5 text-xs font-bold text-white">
-                    -{desconto}% OFF
-                </span>
+                {desconto > 0 && (
+                    <span className="absolute left-5 top-5 z-10 rounded-md bg-[#B51B00] px-3 py-1.5 text-xs font-bold text-white">
+                        -{desconto}% OFF
+                    </span>
+                )}
 
                 <button
                     type="button"
@@ -33,11 +36,18 @@ export default function GaleriaProduto({
                     />
                 </button>
 
-                <img
-                    src={imagemAtiva.src}
-                    alt={imagemAtiva.alt}
-                    className="max-h-[430px] w-full object-contain"
-                />
+                {imagemAtual?.src ? (
+                    <img
+                        key={imagemAtual.id}
+                        src={imagemAtual.src}
+                        alt={imagemAtual.alt || "Imagem do produto"}
+                        className="max-h-[430px] w-full object-contain"
+                    />
+                ) : (
+                    <p className="text-sm text-gray-400">
+                        Imagem indisponível
+                    </p>
+                )}
 
             </div>
 
@@ -49,15 +59,17 @@ export default function GaleriaProduto({
                         key={imagem.id}
                         type="button"
                         onClick={() => setImagemAtiva(imagem)}
-                        className={`flex h-24 items-center justify-center overflow-hidden rounded-xl border-2 bg-[#F8F6F5] p-2 transition ${imagemAtiva.id === imagem.id
-                            ? "border-[#B51B00]"
-                            : "border-[#EEE5E1] hover:border-[#D8A49B]"
-                            }`}
+                        className={`flex h-24 items-center justify-center overflow-hidden rounded-xl border-2 bg-[#F8F6F5] p-2 transition ${
+                            imagemAtual?.id === imagem.id
+                                ? "border-[#B51B00]"
+                                : "border-[#EEE5E1] hover:border-[#D8A49B]"
+                        }`}
                     >
                         <img
                             src={imagem.src}
                             alt={imagem.alt}
                             className="h-full w-full object-contain"
+                            loading="lazy"
                         />
                     </button>
                 ))}

@@ -68,11 +68,13 @@ function MessageList({ conversaId }) {
       try {
         const dados = await listarMensagens(conversaId);
 
-        if (!ativo) return;
+      if (!ativo) return;
 
-        const mensagensFormatadas = (
-          Array.isArray(dados) ? dados : []
-        ).map((mensagem) => ({
+      const listaMensagens = Array.isArray(dados)
+          ? dados
+          : dados?.content ?? [];
+
+      const mensagensFormatadas = listaMensagens.map((mensagem) => ({
           ...mensagem,
           id: mensagem.id,
           text: mensagem.conteudo ?? "",

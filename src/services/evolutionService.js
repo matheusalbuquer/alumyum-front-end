@@ -21,32 +21,32 @@ api.interceptors.request.use((config) => {
 
 const evolutionService = {
 
-    // Criar instância
-    async criarInstancia(nome) {
+    // Conectar WhatsApp da loja autenticada
+    async conectarMinhaLoja() {
         const response = await api.post(
-            "/api/evolution/instancias",
-            null,
+            "/api/evolution/minha-loja/conectar"
+        );
+
+        return response.data;
+    },
+
+    // Consultar status do WhatsApp da loja autenticada
+    async consultarStatusMinhaLoja() {
+        const response = await api.get(
+            "/api/evolution/minha-loja/status"
+        );
+
+        return response.data;
+    },
+
+    // Enviar mensagem pelo WhatsApp da loja autenticada
+    async enviarMensagemMinhaLoja(numero, mensagem) {
+        const response = await api.post(
+            "/api/evolution/minha-loja/mensagem",
             {
-                params: { nome },
+                numero,
+                mensagem,
             }
-        );
-
-        return response.data;
-    },
-
-    // Gerar QR Code
-    async conectarInstancia(nome) {
-        const response = await api.get(
-            `/api/evolution/instancias/${encodeURIComponent(nome)}/conectar`
-        );
-
-        return response.data;
-    },
-
-    // Consultar status
-    async consultarEstado(nome) {
-        const response = await api.get(
-            `/api/evolution/instancias/${encodeURIComponent(nome)}/status`
         );
 
         return response.data;

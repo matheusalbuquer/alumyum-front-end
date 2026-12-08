@@ -109,7 +109,7 @@ export default function Home() {
 
             <Navbar />
 
-            <Sidebar />
+        
 
             <main className="min-h-screen px-4 pb-10 pt-[90px] font-['Poppins'] lg:ml-[265px] lg:px-6">
 

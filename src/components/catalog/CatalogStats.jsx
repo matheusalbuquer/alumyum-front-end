@@ -1,132 +1,106 @@
 
-export const stats = [
-    {
-        label: "Total",
-        value: "24",
-        description: "Produtos cadastrados",
-        icone: "product",
-        crescimento: "10%",
-        //colors
-        corHover: "hover:bg-[#6B21A8]",
-        borda: "border-[#F3E8FF]",
-        iconeFundo: "text-[#6B21A8]",
-        iconeTexto: "bg-[#F3E8FF]",
-        textoHover: "group-hover:text-white",
-
-    },
-    {
-        label: "Produtos Ativos",
-        value: "20",
-        description: "Disponíveis no catálogo",
-        icone: "check",
-        crescimento: "10%",
-        //colors
-        corHover: "hover:bg-[#047857]",
-        borda: "border-[#D1FAE5]",
-        iconeFundo: "text-[#047857]",
-        iconeTexto: "bg-[#D1FAE5]",
-        textoHover: "group-hover:text-white",
-
-    },
-    {
-        label: "Categorias",
-        value: "5",
-        description: "Categorias cadastradas",
-        icone: "category",
-        crescimento: "10%",
-        //colors
-        corHover: "hover:bg-[#2563EB]",
-        borda: "border-[#DBEAFE]",
-        iconeFundo: "text-[#2563EB]",
-        iconeTexto: "bg-[#DBEAFE]",
-        textoHover: "group-hover:text-white",
-
-
-    },
-];
-
 import {
-  FileText,
-  DollarSign,
-  ShoppingBag,
-  Shirt,
-  CircleCheck,
   Package,
-  Funnel,
+  CheckCircle2,
+  Tags,
   TrendingUp,
-  TrendingUp as ArrowUp,
+  Archive,
 } from "lucide-react";
 
+function CatalogStats({ produtos = [], categorias = [] }) {
+  const totalProdutos = produtos.length;
 
+  const produtosAtivos = produtos.filter(
+    (produto) => produto.ativo
+  ).length;
 
-const icones = {
-  file: FileText,
-  dollar: DollarSign,
-  bag: ShoppingBag,
-  shirt: Shirt,
-  check: CircleCheck,
-  trend: TrendingUp,
-  product: Package,
-  category: Funnel
-}
+  const produtosArquivados = produtos.filter(
+    (produto) => !produto.ativo
+  ).length;
 
-export default function CatalogStats() {
+  const totalCategorias = categorias.length;
+
+  const estatisticas = [
+    {
+      titulo: "Total de produtos",
+      valor: totalProdutos,
+      descricao: "Produtos cadastrados na loja",
+      icone: Package,
+      cor: "text-[#A83212]",
+      fundo: "bg-[#FFF0E9]",
+      borda: "border-[#F1DED4]",
+    },
+    {
+      titulo: "Produtos ativos",
+      valor: produtosAtivos,
+      descricao: "Disponíveis no catálogo",
+      icone: CheckCircle2,
+      cor: "text-emerald-700",
+      fundo: "bg-emerald-50",
+      borda: "border-emerald-100",
+    },
+    {
+      titulo: "Categorias",
+      valor: totalCategorias,
+      descricao: "Categorias cadastradas",
+      icone: Tags,
+      cor: "text-blue-700",
+      fundo: "bg-blue-50",
+      borda: "border-blue-100",
+    },
+  ];
+
   return (
-    <section className="font-['Poppins']  grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <section className="grid grid-cols-1 gap-4 font-['Poppins'] sm:grid-cols-2 xl:grid-cols-3">
 
-      {stats.map((stat) => {
-        const Icon = icones[stat.icone];
+      {estatisticas.map((stat) => {
+        const Icon = stat.icone;
 
         return (
           <article
-            key={stat.label}
-            className={`group  min-w-0 cursor-pointer rounded-xl border  bg-white p-4 sm:p-5  transition duration-300 hover:-translate-y-1 hover:border-[#EBC4B8] hover:shadow-md
-            ${stat.corHover || ""}
-            ${stat.borda || ""}
-            `}
+            key={stat.titulo}
+            className={`group relative overflow-hidden rounded-2xl border bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${stat.borda}`}
           >
+            {/* Detalhe decorativo */}
+            <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-[#F8F0EB]/60 transition-transform duration-300 group-hover:scale-150" />
 
-            <div className=' flex items-center gap-4'>
-              <div className={`
-              flex h-12 w-12 shrink-0 items-center justify-center rounded-full  transition-colors duration-300
-               ${stat.iconeFundo || ""}
-                  ${stat.iconeTexto || ""}
-                `}
+            <div className="relative flex items-center justify-between">
 
-              >
-                <Icon size={25} />
-              </div >
-              <div>
-                <h2 className={`
-                mt-3 md:text-xl sm:text-xs  font-bold group  transition-colors duration-300
-                ${stat.textoHover || ""}
-                  ${stat.iconeFundo || ""}
-                // `} >
-                  {stat.value}
-                </h2>
-                <p className={`flex align-center justify-start text-sm font-semibold text-marrom-1  transition-colors duration-300
-                   ${stat.textoHover || ""}`}>
-                  {stat.label}
+              {/* Informações */}
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-[#8C756B]">
+                  {stat.titulo}
                 </p>
+
+                <h2 className="text-3xl font-bold tracking-tight text-[#542719]">
+                  {stat.valor.toLocaleString("pt-BR")}
+                </h2>
+              </div>
+
+              {/* Ícone */}
+              <div
+                className={`flex h-12 w-12 items-center justify-center rounded-xl ${stat.fundo} ${stat.cor}`}
+              >
+                <Icon size={24} strokeWidth={1.8} />
               </div>
             </div>
 
-
-
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <span className={`flex items-center gap-1 font-bold text-[#218653] transition-colors duration-300
-                ${stat.textoHover || ""}`}>
-                <ArrowUp size={15} />
-                {stat.crescimento}
-
+            {/* Descrição */}
+            <div className="relative mt-5 flex items-center gap-2 border-t border-[#F1EAE6] pt-3">
+              <span className={`flex h-6 w-6 items-center justify-center rounded-full ${stat.fundo} ${stat.cor}`}>
+                <TrendingUp size={13} />
               </span>
-              <span className={`text-bege-2 font-semibold transition-colors duration-300
-                ${stat.textoHover || ""}`}>
-                {stat.description}</span>
+
+              <p className="text-xs font-medium text-[#9A8981]">
+                {stat.descricao}
+              </p>
             </div>
           </article>
         );
       })}
+
     </section>
   );
 }
+
+export default CatalogStats;

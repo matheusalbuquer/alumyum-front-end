@@ -6,7 +6,6 @@ import {
     LayoutGrid,
     Shirt,
     BriefcaseBusiness,
-
     ShoppingBag,
     MoreHorizontal,
     ClipboardList,
@@ -28,6 +27,7 @@ function Sidebar() {
 
     const links = [
         { label: "Início", icon: Home, path: "/" },
+
         { label: "Meus pedidos", icon: ClipboardList, path: "/orders" },
         { label: "Fale conosco", icon: MessageCircle, path: "/contact" },
     ];
@@ -48,10 +48,16 @@ function Sidebar() {
                     <Home size={21} />
                     <span>Início</span>
                 </NavLink>
+                <NavLink end className={linkStyle}>
+                    <a href="#produtos" className='flex gap-2 '>
+                        <ShoppingBag size={21} />
+                        <span>Produtos</span>
+                    </a></NavLink>
+
 
                 {/* Categorias */}
                 <div>
-                    <button
+                    <NavLink
                         type="button"
                         onClick={() => setCategoriasAbertas(!categoriasAbertas)}
                         aria-expanded={categoriasAbertas}
@@ -68,7 +74,7 @@ function Sidebar() {
                             className={`transition-transform ${categoriasAbertas ? "rotate-0" : "-rotate-90"
                                 }`}
                         />
-                    </button>
+                    </NavLink>
 
                     {categoriasAbertas && (
                         <div className="ml-5 mt-1 space-y-1 border-l border-gray-200 pl-3">
@@ -107,6 +113,9 @@ function Sidebar() {
                         );
                     })}
                 </div>
+
+
+
 
             </nav>
         </aside>

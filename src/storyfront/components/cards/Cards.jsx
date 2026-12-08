@@ -68,7 +68,7 @@ function Cards({ produtos = [], carregando = false, slug }) {
     };
 
     return (
-        <section className="mt-7 font-['Poppins']">
+        <section className="mt-7 mb-5 font-['Poppins']">
 
             {/* Benefícios */}
             <div className="grid grid-cols-2 gap-4 rounded-2xl bg-[#FAF5F2] px-5 py-4 lg:grid-cols-4">
@@ -183,11 +183,10 @@ function Cards({ produtos = [], carregando = false, slug }) {
 
                                 {/* Estoque */}
                                 <span
-                                    className={`mt-2 w-fit rounded-md px-2 py-1 text-[10px] font-semibold ${
-                                        temEstoque
+                                    className={`mt-2 w-fit rounded-md px-2 py-1 text-[10px] font-semibold ${temEstoque
                                             ? "bg-[#DCFCE7] text-green-700"
                                             : "bg-red-100 text-red-700"
-                                    }`}
+                                        }`}
                                 >
                                     {temEstoque
                                         ? "Em estoque"
@@ -210,15 +209,15 @@ function Cards({ produtos = [], carregando = false, slug }) {
                                 </div>
 
                                 {/* Botão */}
-                               <button
-                                type="button"
-                                disabled={!temEstoque}
-                                onClick={() => adicionarAoCarrinho(produto, slug)}
-                                className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-temp-1 px-2 py-2.5 text-xs font-semibold text-white transition hover:bg-temp disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <ShoppingCart size={18} />
-                                Adicionar ao carrinho
-                            </button>
+                                <button
+                                    type="button"
+                                    disabled={!temEstoque}
+                                    onClick={() => adicionarAoCarrinho(produto, slug)}
+                                    className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-temp-1 px-2 py-2.5 text-xs font-semibold text-white transition hover:bg-temp disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <ShoppingCart size={18} />
+                                    Adicionar ao carrinho
+                                </button>
                             </article>
                         );
                     })}

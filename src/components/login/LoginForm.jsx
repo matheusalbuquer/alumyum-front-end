@@ -2,6 +2,8 @@ import { useState } from "react";
 import Logo from "../../assets/images/logo.png";
 import { api } from "../../services/api";
 import { NavLink } from "react-router-dom";
+import { ChevronLeft } from "lucide-react"
+
 function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,26 +50,37 @@ function LoginForm() {
     <div className="flex min-h-screen items-center justify-center  px-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-2xl border border-[#EBC4B8] bg-white p-8 shadow-2xl"
+        className="w-full z-10 max-w-sm rounded-2xl border border-[#EBC4B8] bg-white p-8 shadow-2xl"
       >
+
+
         {/* Logo */}
-        <div className="  mb-8 flex flex-col items-center">
-          <div className="flex h-20  items-center px-6 align-center gap-2 justify-start">
-            <h1 className="font-['Fira Code'] text-xl font-bold text-temp-1">
-              Cabide
+        <div className=" flex  mb-8 ">
+          <a href="/" className="top-7 relative hover:right-[10px]  transition duration-[3s] ">
+            <ChevronLeft className="hover:text-temp-1" /></a>
 
-            </h1>
+          <div className="flex flex-col items-center">
+            <div className="flex h-20  items-center px-6 align-center gap-2 justify-start">
+              <h1 className="font-['Fira Code'] text-xl font-bold text-temp-1">
+                Cabide
 
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B51B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-coat-hanger preview-icon"><path d="M9 5a3 3 0 1 1 5.1 2.1l-1.5 1.5A2 2 0 0 0 12 10v1" /><path d="M4 21a2 2 0 0 1-1.1-3.7L12 11l9.2 6.4A2 2 0 0 1 20 21Z" /></svg>
+              </h1>
+
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B51B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-coat-hanger preview-icon"><path d="M9 5a3 3 0 1 1 5.1 2.1l-1.5 1.5A2 2 0 0 0 12 10v1" /><path d="M4 21a2 2 0 0 1-1.1-3.7L12 11l9.2 6.4A2 2 0 0 1 20 21Z" /></svg>
 
 
+            </div>
+
+
+            <p className="font-['Poppins'] text-center text-sm text-marrom-1 font-semibold ">
+              Entre na sua conta para continuar
+            </p>
           </div>
 
 
-          <p className="font-['Poppins'] text-center text-sm text-marrom-1 font-semibold ">
-            Entre na sua conta para continuar
-          </p>
         </div>
+
+
 
         {/* E-mail */}
         <div className=" mb-5 font-['Poppins']">
@@ -136,9 +149,8 @@ function LoginForm() {
           {loading ? "Entrando..." : "Entrar"}
         </button>
 
-
         {/* Cadastro */}
-        <p className="font-['Poppins'] font-semibold mt-8 text-center text-sm text-marrom-1">
+        <p className="font-['Poppins'] font-semibold mt-5 text-center text-sm text-marrom-1">
           Não tem uma conta?{" "}
           <button
             type="button"
@@ -147,6 +159,7 @@ function LoginForm() {
             Cadastre-se
           </button>
         </p>
+
       </form>
     </div>
   );

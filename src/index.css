@@ -1,7 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Fira+Code:wght@300..700&display=swap');
 
 @import "tailwindcss";
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --vermelho: #e8301f;
+    --vinho: #3b0a12;
+    --coral: #ff6a4d;
+}
+
+html {
+    scroll-behavior: smooth;
+}
 
 @theme {
     --color-bege: #efe9e2;

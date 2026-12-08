@@ -1,4 +1,6 @@
 
+import React from "react";
+import ReactDOM from "react-dom/client";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -27,6 +29,7 @@ import { CartProvider } from "./storyfront/context/CardContext";
 import ProductDetails from "./storyfront/pages/produto/ProductDetails";
 import Help from "./storyfront/pages/help/Help";
 import About from "./storyfront/pages/about/About";
+import Categorias from "./storyfront/pages/categorias/Categorias";
 import Finalizar from "./storyfront/pages/finalizar/Finalizar";
 
 function App() {
@@ -63,7 +66,8 @@ function App() {
                     <Route path="/:slug/product/:id" element={<ProductDetails />} />
                     <Route path="/:slug/help" element={<Help />} />
                     <Route path="/:slug/about" element={<About />} />
-                   <Route path="/:slug/finalizar" element={<Finalizar />} />
+                    <Route path="/:slug/categories" element={<Categorias />} />
+                    <Route path="/:slug/finalizar" element={<Finalizar />} />
                 </Routes>
             </CartProvider>
         </BrowserRouter>

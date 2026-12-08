@@ -143,7 +143,7 @@ export default function Home() {
                 />
 
                 {/* Conteúdo */}
-                <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[245px_minmax(0,1fr)]">
+                <section id="produtos" className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[245px_minmax(0,1fr)]">
 
                     {/* Filtros */}
                     <FiltrosProdutos

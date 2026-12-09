@@ -1,122 +1,76 @@
 
-import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 
-import {
-    ChevronLeft,
-    ChevronRight,
-    ArrowRight,
-} from "lucide-react";
+const API_URL = "http://localhost:8080";
 
-function Banner() {
-    const banners = [
-        {
-            titulo: "Linha Esportiva",
-            destaque: "Corinthians 2025",
-            descricao: "Camisas oficiais, modelos exclusivos e a qualidade que o torcedor merece.",
-            imagem: "/images/banner-corinthians.png",
-            botao: "Ver coleção",
-        },
-        {
-            titulo: "Nova coleção",
-            destaque: "Estilo e conforto",
-            descricao: "Encontre peças para todos os momentos do seu dia.",
-            imagem: "/images/banner-corinthians.png",
-            botao: "Ver produtos",
-        },
-        {
-            titulo: "Ofertas especiais",
-            destaque: "Seu estilo, sua escolha",
-            descricao: "Confira nossas novidades e aproveite as ofertas da loja.",
-            imagem: "/images/banner-corinthians.png",
-            botao: "Conferir ofertas",
-        },
-    ];
+function Banner({ personalizacao = {} }) {
 
-    const [bannerAtual, setBannerAtual] = useState(0);
+    const imagem = personalizacao.bannerUrl
+        ? personalizacao.bannerUrl.startsWith("http")
+            ? personalizacao.bannerUrl
+            : `${API_URL}${personalizacao.bannerUrl}`
+        : "";
 
-    const anterior = () => {
-        setBannerAtual((atual) =>
-            atual === 0 ? banners.length - 1 : atual - 1
-        );
+    const corPrimaria = personalizacao.corPrimaria || "#873713";
+    const corSecundaria = personalizacao.corSecundaria || "#F5EDE7";
+
+    const irParaProdutos = () => {
+        document
+            .getElementById("produtos")
+            ?.scrollIntoView({ behavior: "smooth" });
     };
-
-    const proximo = () => {
-        setBannerAtual((atual) =>
-            (atual + 1) % banners.length
-        );
-    };
-
-    const banner = banners[bannerAtual];
 
     return (
-        <section className="font-['Poppins'] relative h-[250px] w-full overflow-hidden rounded-2xl bg-gray-900 sm:h-[280px]">
+        <section
+            className="relative flex min-h-[380px] w-full items-center overflow-hidden bg-cover bg-center sm:min-h-[460px] lg:min-h-[520px]"
+            style={{
+                backgroundColor: corSecundaria,
+                backgroundImage: imagem
+                    ? `
+                        linear-gradient(
+                            90deg,
+                            rgba(0, 0, 0, 0.68) 0%,
+                            rgba(0, 0, 0, 0.38) 55%,
+                            rgba(0, 0, 0, 0.08) 100%
+                        ),
+                        url("${imagem}")
+                    `
+                    : `linear-gradient(120deg, ${corSecundaria}, ${corPrimaria})`,
+                backgroundPosition: "center",
+                backgroundSize: "cover",
+            }}
+        >
+            <div className="relative z-10 w-full px-6 py-12 sm:px-10 lg:px-14">
+                <div className="max-w-2xl">
 
-            {/* Imagem */}
-            <img
-                src={banner.imagem}
-                alt="Coleção esportiva"
-                className="absolute inset-0 h-full w-full object-cover"
-            />
+                    <span className="text-xs font-semibold uppercase tracking-[0.3em] text-white/80 sm:text-sm">
+                        {personalizacao.bannerEtiqueta || "Nova coleção"}
+                    </span>
 
-            {/* Camada escura */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
+                    <h1 className="mt-5 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-7xl">
+                        {personalizacao.bannerTitulo || "Vista seu estilo."}
+                    </h1>
 
-            {/* Conteúdo */}
-            <div className="relative z-10 flex h-full items-center px-8 sm:px-12 lg:px-20">
-                <div className="max-w-[470px] text-white">
-
-                    <h2 className="text-2xl font-semibold sm:text-3xl lg:text-4xl">
-                        {banner.titulo}
-                    </h2>
-
-                    <h3 className="text-3xl font-bold sm:text-4xl lg:text-[42px]">
-                        {banner.destaque}
-                    </h3>
-
-                    <p className="mt-2 max-w-[390px] text-sm sm:text-base">
-                        {banner.descricao}
+                    <p className="mt-5 max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">
+                        {personalizacao.bannerDescricao ||
+                            "Descubra peças que combinam com você."}
                     </p>
 
-                    <button className="mt-4 flex cursor-pointer items-center gap-3 rounded-xl bg-temp-1 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-temp"  >
-                        {banner.botao}
-                        <ArrowRight size={19} />
+                    <button
+                        type="button"
+                        onClick={irParaProdutos}
+                        style={{
+                            backgroundColor: corPrimaria,
+                            color: "#FFFFFF",
+                        }}
+                        className="mt-8 inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-sm font-semibold transition hover:brightness-90 hover:shadow-lg"
+                    >
+                        {personalizacao.bannerBotaoTexto || "Comprar"}
+                        <ArrowRight size={18} />
                     </button>
 
                 </div>
             </div>
-
-            {/* Setas */}
-            <button
-                onClick={anterior}
-                aria-label="Banner anterior"
-                className="absolute left-4 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/80 text-gray-800 transition hover:bg-white"
-            >
-                <ChevronLeft size={22} />
-            </button>
-
-            <button
-                onClick={proximo}
-                aria-label="Próximo banner"
-                className="absolute right-4 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/80 text-gray-800 transition hover:bg-white"
-            >
-                <ChevronRight size={22} />
-            </button>
-
-            {/* Indicadores */}
-            <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-2">
-                {banners.map((item, index) => (
-                    <button
-                        key={index}
-                        onClick={() => setBannerAtual(index)}
-                        aria-label={`Ir para banner ${index + 1}`}
-                        className={`h-2.5 w-2.5 cursor-pointer rounded-full transition ${bannerAtual === index
-                            ? "bg-temp-1"
-                            : "bg-white/60"
-                            }`}
-                    />
-                ))}
-            </div>
-
         </section>
     );
 }

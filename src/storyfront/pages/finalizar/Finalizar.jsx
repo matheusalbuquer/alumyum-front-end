@@ -20,6 +20,9 @@ import {
 import { useCarrinho } from "../../context/CardContext";
 import Navbar from "../../components/navbar/Navbar";
 import { api } from "../../../services/api";
+import { buscarPersonalizacaoPublica } from "../../../services/personalizacaoService";
+
+const API_URL = "http://localhost:8080";
 
 const enderecoInicial = {
     cep: "",
@@ -32,6 +35,24 @@ const enderecoInicial = {
     pontoReferencia: "",
 };
 
+const personalizacaoPadrao = {
+    logoUrl: "",
+    corPrimaria: "#873713",
+    corSecundaria: "#F5EDE7",
+    corFundo: "#FAF9F7",
+    corTexto: "#321D15",
+};
+
+function normalizarUrl(url) {
+    if (!url) return "";
+
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+        return url;
+    }
+
+    return `${API_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
 const Finalizar = () => {
     const { slug } = useParams();
 
@@ -41,6 +62,8 @@ const Finalizar = () => {
         quantidadeTotal,
         limparCarrinho,
     } = useCarrinho();
+
+    const [personalizacao, setPersonalizacao] = useState(personalizacaoPadrao);
 
     const [tipoEntrega, setTipoEntrega] = useState("entrega");
 
@@ -62,7 +85,37 @@ const Finalizar = () => {
 
     const [observacoes, setObservacoes] = useState("");
 
-    // Busca o ID da loja pelo slug da vitrine
+    // Carrega a identidade visual da loja.
+    useEffect(() => {
+        async function carregarPersonalizacao() {
+            try {
+                const dados = await buscarPersonalizacaoPublica(slug);
+
+                setPersonalizacao({
+                    ...personalizacaoPadrao,
+                    ...dados,
+                    logoUrl: normalizarUrl(dados.logoUrl),
+                });
+            } catch (error) {
+                console.error("Erro ao carregar personalização:", error);
+                setPersonalizacao(personalizacaoPadrao);
+            }
+        }
+
+        if (slug) {
+            carregarPersonalizacao();
+        }
+    }, [slug]);
+
+    // Variáveis CSS utilizadas em toda a tela.
+    const estilosVitrine = {
+        "--cor-primaria": personalizacao.corPrimaria || "#873713",
+        "--cor-secundaria": personalizacao.corSecundaria || "#F5EDE7",
+        "--cor-fundo": personalizacao.corFundo || "#FAF9F7",
+        "--cor-texto": personalizacao.corTexto || "#321D15",
+    };
+
+    // Busca o ID da loja pelo slug da vitrine.
     useEffect(() => {
         async function buscarLoja() {
             try {
@@ -78,7 +131,6 @@ const Finalizar = () => {
                 }
 
                 const loja = await resposta.json();
-
                 setLojaId(loja.id);
             } catch (error) {
                 setErro(error.message || "Erro ao buscar a loja.");
@@ -111,7 +163,7 @@ const Finalizar = () => {
             ...atual,
             [campo]: valor,
         }));
-        // Invalida a cotação anterior sempre que o endereço mudar.
+
         setFreteCalculado(null);
         setErroFrete("");
     }
@@ -126,8 +178,14 @@ const Finalizar = () => {
         }
 
         const camposObrigatorios = [
-            "cep", "estado", "cidade", "bairro", "logradouro", "numero",
+            "cep",
+            "estado",
+            "cidade",
+            "bairro",
+            "logradouro",
+            "numero",
         ];
+
         const enderecoCompleto = camposObrigatorios.every(
             (campo) => String(endereco[campo] || "").trim()
         );
@@ -154,7 +212,9 @@ const Finalizar = () => {
 
                 if (!resposta.ok) {
                     throw new Error(
-                        dados?.message || dados?.mensagem || dados?.detail ||
+                        dados?.message ||
+                        dados?.mensagem ||
+                        dados?.detail ||
                         "Não foi possível calcular o frete para este endereço."
                     );
                 }
@@ -269,7 +329,6 @@ const Finalizar = () => {
 
             setPedidoCriado(dados);
             limparCarrinho();
-
         } catch (error) {
             setErro(error.message || "Erro ao criar pedido.");
         } finally {
@@ -277,17 +336,32 @@ const Finalizar = () => {
         }
     }
 
-    // Tela de confirmação
+    const valorFrete =
+        tipoEntrega === "retirada"
+            ? 0
+            : Number(freteCalculado?.valorFrete ?? 0);
+
+    const valorTotal = Number(total || 0) + valorFrete;
+
+    // Tela de confirmação do pedido.
     if (pedidoCriado) {
         return (
-            <div className="min-h-screen bg-gray-50 px-4 pt-10 font-['Poppins'] lg:px-8">
-                <Navbar />
+            <div
+                style={estilosVitrine}
+                className="min-h-screen bg-[var(--cor-fundo)] px-4 pt-10 font-['Poppins']"
+            >
+                <Navbar personalizacao={personalizacao} />
 
-                <main className="mx-auto max-w-2xl pt-20 pb-10">
+                <main className="mx-auto max-w-2xl pb-10 pt-20">
                     <section className="rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-
-                        <div className="mx-auto mb-5 flex size-20 items-center justify-center rounded-full bg-green-100">
-                            <PackageCheck size={42} className="text-green-600" />
+                        <div
+                            className="mx-auto mb-5 flex size-20 items-center justify-center rounded-full"
+                            style={{ backgroundColor: "var(--cor-secundaria)" }}
+                        >
+                            <PackageCheck
+                                size={42}
+                                style={{ color: "var(--cor-primaria)" }}
+                            />
                         </div>
 
                         <h1 className="text-2xl font-bold text-gray-900">
@@ -298,12 +372,18 @@ const Finalizar = () => {
                             Seu pedido foi enviado para a loja com sucesso.
                         </p>
 
-                        <div className="my-7 rounded-xl bg-gray-50 p-5">
+                        <div
+                            className="my-7 rounded-xl p-5"
+                            style={{ backgroundColor: "var(--cor-secundaria)" }}
+                        >
                             <p className="text-sm text-gray-500">
                                 Número do pedido
                             </p>
 
-                            <p className="mt-1 text-xl font-bold text-temp-1">
+                            <p
+                                className="mt-1 text-xl font-bold"
+                                style={{ color: "var(--cor-primaria)" }}
+                            >
                                 {pedidoCriado.numeroPedido}
                             </p>
 
@@ -325,7 +405,7 @@ const Finalizar = () => {
 
                             <div className="mt-4 flex justify-between text-lg">
                                 <span className="font-bold">Total</span>
-                                <strong className="text-temp-1">
+                                <strong style={{ color: "var(--cor-primaria)" }}>
                                     {formatarPreco(pedidoCriado.valorTotal)}
                                 </strong>
                             </div>
@@ -337,41 +417,42 @@ const Finalizar = () => {
 
                         <Link
                             to={`/${slug}`}
-                            className="inline-flex items-center justify-center rounded-xl bg-temp-1 px-6 py-3 font-bold text-white transition hover:brightness-90"
+                            className="inline-flex items-center justify-center rounded-xl px-6 py-3 font-bold text-white transition hover:brightness-90"
+                            style={{ backgroundColor: "var(--cor-primaria)" }}
                         >
                             Voltar para a loja
                         </Link>
-
                     </section>
                 </main>
             </div>
         );
     }
 
-    const valorFrete = tipoEntrega === "retirada"
-        ? 0
-        : Number(freteCalculado?.valorFrete ?? 0);
-    const valorTotal = Number(total || 0) + valorFrete;
-
     return (
-        <div className="min-h-screen bg-gray-50 px-4 pt-10 font-['Poppins'] lg:px-8">
+        <div
+            style={estilosVitrine}
+            className="min-h-screen bg-[var(--cor-fundo)] px-4 pt-10 font-['Poppins']"
+        >
+            <Navbar personalizacao={personalizacao} />
 
-            <Navbar />
-
-            <main className="pt-15 pb-10">
+            <main className="pb-10 pt-15">
                 <div className="mx-auto max-w-6xl">
 
                     {/* Cabeçalho */}
                     <div className="mb-6">
                         <Link
                             to={`/${slug}/cart`}
-                            className="mb-4 inline-flex items-center gap-2 text-sm text-gray-600 transition hover:text-temp-1"
+                            className="mb-4 inline-flex items-center gap-2 text-sm text-gray-600 transition hover:opacity-70"
+                            style={{ color: "var(--cor-primaria)" }}
                         >
                             <ArrowLeft size={18} />
                             Voltar ao carrinho
                         </Link>
 
-                        <h1 className="text-3xl font-bold text-temp-1">
+                        <h1
+                            className="text-3xl font-bold"
+                            style={{ color: "var(--cor-primaria)" }}
+                        >
                             Finalizar Pedido
                         </h1>
 
@@ -387,13 +468,11 @@ const Finalizar = () => {
 
                             {/* Dados do cliente */}
                             <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-
                                 <h2 className="mb-5 text-lg font-bold text-gray-900">
                                     Dados do cliente
                                 </h2>
 
                                 <div className="flex flex-col gap-4">
-
                                     <div>
                                         <label className="mb-2 block text-sm font-medium text-gray-700">
                                             Nome completo *
@@ -406,7 +485,7 @@ const Finalizar = () => {
                                                 alterarCliente("nome", e.target.value)
                                             }
                                             placeholder="Digite seu nome"
-                                            className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-temp-1"
+                                            className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-[var(--cor-primaria)]"
                                         />
                                     </div>
 
@@ -422,18 +501,19 @@ const Finalizar = () => {
                                                 alterarCliente("telefone", e.target.value)
                                             }
                                             placeholder="(81) 99999-9999"
-                                            className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-temp-1"
+                                            className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-[var(--cor-primaria)]"
                                         />
                                     </div>
-
                                 </div>
                             </section>
 
                             {/* Entrega ou retirada */}
                             <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-
                                 <div className="mb-5 flex items-center gap-2">
-                                    <Truck className="text-temp-1" size={25} />
+                                    <Truck
+                                        size={25}
+                                        style={{ color: "var(--cor-primaria)" }}
+                                    />
 
                                     <h2 className="text-lg font-bold text-gray-900">
                                         Entrega ou Retirada
@@ -441,18 +521,25 @@ const Finalizar = () => {
                                 </div>
 
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
                                     <button
                                         type="button"
                                         onClick={() => setTipoEntrega("entrega")}
-                                        className={`flex cursor-pointer items-center justify-between rounded-xl border-2 p-4 text-left transition ${
+                                        className="flex cursor-pointer items-center justify-between rounded-xl border-2 p-4 text-left transition"
+                                        style={
                                             tipoEntrega === "entrega"
-                                                ? "border-temp-1 bg-red-50/40"
-                                                : "border-gray-200 hover:border-temp-1"
-                                        }`}
+                                                ? {
+                                                    borderColor: "var(--cor-primaria)",
+                                                    backgroundColor: "var(--cor-secundaria)",
+                                                }
+                                                : {}
+                                        }
                                     >
                                         <div className="flex items-center gap-3">
-                                            <Truck size={25} className="shrink-0 text-temp-1" />
+                                            <Truck
+                                                size={25}
+                                                className="shrink-0"
+                                                style={{ color: "var(--cor-primaria)" }}
+                                            />
 
                                             <div>
                                                 <h3 className="font-bold text-gray-900">
@@ -466,7 +553,10 @@ const Finalizar = () => {
                                         </div>
 
                                         {tipoEntrega === "entrega" ? (
-                                            <span className="flex size-6 items-center justify-center rounded-full bg-temp-1 text-white">
+                                            <span
+                                                className="flex size-6 items-center justify-center rounded-full text-white"
+                                                style={{ backgroundColor: "var(--cor-primaria)" }}
+                                            >
                                                 <Check size={15} />
                                             </span>
                                         ) : (
@@ -477,14 +567,22 @@ const Finalizar = () => {
                                     <button
                                         type="button"
                                         onClick={() => setTipoEntrega("retirada")}
-                                        className={`flex cursor-pointer items-center justify-between rounded-xl border-2 p-4 text-left transition ${
+                                        className="flex cursor-pointer items-center justify-between rounded-xl border-2 p-4 text-left transition"
+                                        style={
                                             tipoEntrega === "retirada"
-                                                ? "border-temp-1 bg-red-50/40"
-                                                : "border-gray-200 hover:border-temp-1"
-                                        }`}
+                                                ? {
+                                                    borderColor: "var(--cor-primaria)",
+                                                    backgroundColor: "var(--cor-secundaria)",
+                                                }
+                                                : {}
+                                        }
                                     >
                                         <div className="flex items-center gap-3">
-                                            <Store size={25} className="shrink-0 text-temp-1" />
+                                            <Store
+                                                size={25}
+                                                className="shrink-0"
+                                                style={{ color: "var(--cor-primaria)" }}
+                                            />
 
                                             <div>
                                                 <h3 className="font-bold text-gray-900">
@@ -498,22 +596,26 @@ const Finalizar = () => {
                                         </div>
 
                                         {tipoEntrega === "retirada" ? (
-                                            <span className="flex size-6 items-center justify-center rounded-full bg-temp-1 text-white">
+                                            <span
+                                                className="flex size-6 items-center justify-center rounded-full text-white"
+                                                style={{ backgroundColor: "var(--cor-primaria)" }}
+                                            >
                                                 <Check size={15} />
                                             </span>
                                         ) : (
                                             <Circle size={23} className="text-gray-300" />
                                         )}
                                     </button>
-
                                 </div>
 
                                 {/* Endereço estruturado */}
                                 {tipoEntrega === "entrega" && (
                                     <div className="mt-6">
-
                                         <div className="mb-4 flex items-center gap-2">
-                                            <MapPin size={20} className="text-temp-1" />
+                                            <MapPin
+                                                size={20}
+                                                style={{ color: "var(--cor-primaria)" }}
+                                            />
 
                                             <h3 className="font-bold text-gray-900">
                                                 Endereço de entrega
@@ -521,7 +623,6 @@ const Finalizar = () => {
                                         </div>
 
                                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
                                             {[
                                                 { campo: "cep", label: "CEP *", placeholder: "00000-000" },
                                                 { campo: "estado", label: "Estado *", placeholder: "PE" },
@@ -544,11 +645,10 @@ const Finalizar = () => {
                                                             alterarEndereco(campo.campo, e.target.value)
                                                         }
                                                         placeholder={campo.placeholder}
-                                                        className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-temp-1"
+                                                        className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-[var(--cor-primaria)]"
                                                     />
                                                 </div>
                                             ))}
-
                                         </div>
                                     </div>
                                 )}
@@ -556,7 +656,11 @@ const Finalizar = () => {
                                 {tipoEntrega === "retirada" && (
                                     <div className="mt-5 rounded-xl border border-gray-200 p-4">
                                         <div className="flex items-center gap-3">
-                                            <Store className="shrink-0 text-temp-1" size={22} />
+                                            <Store
+                                                className="shrink-0"
+                                                size={22}
+                                                style={{ color: "var(--cor-primaria)" }}
+                                            />
 
                                             <div>
                                                 <h3 className="font-bold text-gray-900">
@@ -570,27 +674,39 @@ const Finalizar = () => {
                                         </div>
                                     </div>
                                 )}
-
                             </section>
 
                             {/* Pagamento */}
                             <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-
                                 <div className="mb-4 flex items-center gap-2">
-                                    <CreditCard size={25} className="text-temp-1" />
+                                    <CreditCard
+                                        size={25}
+                                        style={{ color: "var(--cor-primaria)" }}
+                                    />
 
                                     <h2 className="text-lg font-bold text-gray-900">
                                         Forma de pagamento
                                     </h2>
                                 </div>
 
-                                <div className="rounded-xl border-2 border-temp-1 bg-red-50/40 p-4">
+                                <div
+                                    className="rounded-xl border-2 p-4"
+                                    style={{
+                                        borderColor: "var(--cor-primaria)",
+                                        backgroundColor: "var(--cor-secundaria)",
+                                    }}
+                                >
                                     <div className="flex items-center gap-3">
-
                                         {tipoEntrega === "entrega" ? (
-                                            <Truck size={25} className="text-temp-1" />
+                                            <Truck
+                                                size={25}
+                                                style={{ color: "var(--cor-primaria)" }}
+                                            />
                                         ) : (
-                                            <Store size={25} className="text-temp-1" />
+                                            <Store
+                                                size={25}
+                                                style={{ color: "var(--cor-primaria)" }}
+                                            />
                                         )}
 
                                         <div>
@@ -612,12 +728,10 @@ const Finalizar = () => {
                                 <p className="mt-3 text-xs text-gray-500">
                                     A modalidade de pagamento será definida conforme a forma de recebimento escolhida.
                                 </p>
-
                             </section>
 
                             {/* Observações */}
                             <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-
                                 <h2 className="mb-3 font-bold text-gray-900">
                                     Observações do pedido
                                 </h2>
@@ -627,18 +741,18 @@ const Finalizar = () => {
                                     onChange={(e) => setObservacoes(e.target.value)}
                                     rows={3}
                                     placeholder="Alguma informação adicional para a loja?"
-                                    className="w-full resize-none rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-temp-1"
+                                    className="w-full resize-none rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-[var(--cor-primaria)]"
                                 />
-
                             </section>
-
                         </div>
 
                         {/* Coluna direita */}
                         <aside className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm lg:sticky lg:top-6">
-
                             <div className="flex items-center gap-3 border-b border-gray-200 p-5">
-                                <ShoppingCart size={25} className="text-temp-1" />
+                                <ShoppingCart
+                                    size={25}
+                                    style={{ color: "var(--cor-primaria)" }}
+                                />
 
                                 <h2 className="text-xl font-bold text-gray-900">
                                     Resumo do Pedido
@@ -646,14 +760,18 @@ const Finalizar = () => {
                             </div>
 
                             <div className="p-5">
-
                                 <div className="flex flex-col gap-5">
-
                                     {itens.map((produto) => (
-                                        <div key={produto.variacaoProdutoId} className="flex gap-4">
-
+                                        <div
+                                            key={produto.variacaoProdutoId}
+                                            className="flex gap-4"
+                                        >
                                             <img
-                                                src={produto.imagem || produto.img || "/images/sem-imagem.png"}
+                                                src={normalizarUrl(
+                                                    produto.imagem ||
+                                                    produto.img ||
+                                                    "/images/sem-imagem.png"
+                                                )}
                                                 alt={produto.nome}
                                                 className="size-20 shrink-0 rounded-xl bg-gray-100 object-cover"
                                             />
@@ -682,10 +800,10 @@ const Finalizar = () => {
 
                                             <span className="shrink-0 text-sm font-bold text-gray-900">
                                                 {formatarPreco(
-                                                    Number(produto.preco) * Number(produto.quantidade)
+                                                    Number(produto.preco) *
+                                                    Number(produto.quantidade)
                                                 )}
                                             </span>
-
                                         </div>
                                     ))}
 
@@ -694,13 +812,11 @@ const Finalizar = () => {
                                             Seu carrinho está vazio.
                                         </p>
                                     )}
-
                                 </div>
 
                                 <div className="my-5 border-t border-gray-200" />
 
                                 <div className="flex flex-col gap-4">
-
                                     <div className="flex items-center justify-between text-sm">
                                         <span className="text-gray-700">
                                             Subtotal ({quantidadeTotal} itens)
@@ -713,7 +829,9 @@ const Finalizar = () => {
 
                                     <div className="flex items-center justify-between text-sm">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-medium text-gray-700">Frete</span>
+                                            <span className="font-medium text-gray-700">
+                                                Frete
+                                            </span>
                                             <Info size={16} className="text-gray-500" />
                                         </div>
 
@@ -730,20 +848,27 @@ const Finalizar = () => {
 
                                     {tipoEntrega === "entrega" && freteCalculado && (
                                         <div className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
-                                            <p className="font-semibold">Frete calculado com sucesso</p>
+                                            <p className="font-semibold">
+                                                Frete calculado com sucesso
+                                            </p>
+
                                             <p>
                                                 Prazo estimado: {freteCalculado.prazoMinimoDias} a {freteCalculado.prazoMaximoDias} dias
                                             </p>
+
                                             {freteCalculado.distanciaKm != null && (
-                                                <p>Distância: {Number(freteCalculado.distanciaKm).toLocaleString("pt-BR")} km</p>
+                                                <p>
+                                                    Distância: {Number(freteCalculado.distanciaKm).toLocaleString("pt-BR")} km
+                                                </p>
                                             )}
                                         </div>
                                     )}
 
                                     {tipoEntrega === "entrega" && erroFrete && (
-                                        <p className="text-sm text-red-600">{erroFrete}</p>
+                                        <p className="text-sm text-red-600">
+                                            {erroFrete}
+                                        </p>
                                     )}
-
                                 </div>
 
                                 <div className="my-5 border-t border-gray-200" />
@@ -753,7 +878,10 @@ const Finalizar = () => {
                                         Total
                                     </span>
 
-                                    <span className="text-2xl font-bold text-temp-1">
+                                    <span
+                                        className="text-2xl font-bold"
+                                        style={{ color: "var(--cor-primaria)" }}
+                                    >
                                         {formatarPreco(valorTotal)}
                                     </span>
                                 </div>
@@ -772,13 +900,18 @@ const Finalizar = () => {
                                         enviando ||
                                         carregandoLoja ||
                                         !lojaId ||
-                                        (tipoEntrega === "entrega" && (!freteCalculado || calculandoFrete))
+                                        (tipoEntrega === "entrega" &&
+                                            (!freteCalculado || calculandoFrete))
                                     }
-                                    className="mt-7 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-temp-1 px-5 py-4 font-bold text-white transition hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="mt-7 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl px-5 py-4 font-bold text-white transition hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-50"
+                                    style={{ backgroundColor: "var(--cor-primaria)" }}
                                 >
                                     {enviando ? (
                                         <>
-                                            <LoaderCircle size={22} className="animate-spin" />
+                                            <LoaderCircle
+                                                size={22}
+                                                className="animate-spin"
+                                            />
                                             Enviando pedido...
                                         </>
                                     ) : carregandoLoja ? (
@@ -793,7 +926,10 @@ const Finalizar = () => {
 
                                 <div className="mt-6 flex flex-col items-center text-center">
                                     <div className="flex items-center gap-2 font-bold text-gray-800">
-                                        <Lock size={19} className="text-temp-1" />
+                                        <Lock
+                                            size={19}
+                                            style={{ color: "var(--cor-primaria)" }}
+                                        />
                                         <span>Compra segura</span>
                                     </div>
 
@@ -801,10 +937,8 @@ const Finalizar = () => {
                                         Seus dados estão protegidos.
                                     </p>
                                 </div>
-
                             </div>
                         </aside>
-
                     </div>
                 </div>
             </main>

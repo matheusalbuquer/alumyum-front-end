@@ -9,31 +9,69 @@ import {
 import { NavLink, useParams } from "react-router-dom";
 import { formatarPreco } from "./data/produtos";
 
+const API_BASE_URL = "http://localhost:8080";
+
+const obterUrlImagem = (produto) => {
+    const imagem =
+        produto.imagemUrl ||
+        produto.imagem ||
+        produto.img;
+
+    if (!imagem) return "/images/sem-imagem.png";
+
+    if (imagem.startsWith("http")) return imagem;
+
+    return `${API_BASE_URL}${imagem}`;
+};
+
 export default function CardProduto({
     produto,
     favorito,
     alternarFavorito,
     adicionarCarrinho,
     adicionado,
+    personalizacao = {},
 }) {
     const { slug } = useParams();
 
     const linkProduto = `/${slug}/product/${produto.id}`;
+    const temEstoque = Number(produto.estoque) > 0;
+    const avaliacao = Number(produto.avaliacao || 0);
+
+    const corPrimaria = personalizacao.corPrimaria || "#873713";
 
     return (
-        <article className="group relative min-w-0 overflow-hidden rounded-xl border border-[#EAE4E1] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#E0B6AB] hover:shadow-lg">
+        <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#EEE5DF] bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
 
-            {/* Imagem */}
-            <div className="relative flex h-[175px] items-center justify-center overflow-hidden bg-[#F8F7F6] p-3 sm:h-[220px]">
+            {/* Imagem do produto */}
+            <div className="relative aspect-[4/5] overflow-hidden bg-[#F5F1ED]">
 
+                <NavLink
+                    to={linkProduto}
+                    state={{ produto }}
+                    className="flex h-full w-full items-center justify-center p-2 sm:p-4"
+                >
+                    <img
+                        src={obterUrlImagem(produto)}
+                        alt={produto.nome}
+                        onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = "/images/sem-imagem.png";
+                        }}
+                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                    />
+                </NavLink>
+
+                {/* Selo de destaque */}
                 {produto.destaque && (
                     <span
-                        className={`absolute left-2 top-2 z-10 rounded-full px-2.5 py-1 text-[9px] font-bold sm:text-[10px] ${produto.destaque === "Novo"
-                            ? "bg-[#FFF0DB] text-[#B85B00]"
-                            : produto.destaque === "Edição Especial"
-                                ? "bg-[#FCE8E6] text-[#B51B00]"
-                                : "bg-[#E9E5FF] text-[#6044A5]"
-                            }`}
+                        className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[9px] font-semibold sm:text-[10px] ${
+                            produto.destaque === "Novo"
+                                ? "bg-[#FCE8D8] text-[#A83E17]"
+                                : produto.destaque === "Edição Especial"
+                                    ? "bg-[#FCE8E6] text-[#B51B00]"
+                                    : "bg-[#EAE5F8] text-[#6044A5]"
+                        }`}
                     >
                         {produto.destaque}
                     </span>
@@ -43,92 +81,80 @@ export default function CardProduto({
                 <button
                     type="button"
                     onClick={() => alternarFavorito(produto.id)}
-                    aria-label="Favoritar produto"
-                    className="absolute right-2 top-2 z-10 rounded-full bg-white p-2 text-gray-500 shadow-sm transition hover:text-[#B51B00]"
+                    aria-label={
+                        favorito
+                            ? "Remover dos favoritos"
+                            : "Adicionar aos favoritos"
+                    }
+                    className="absolute right-3 top-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#49372E] shadow-sm transition hover:scale-110 hover:text-red-500"
                 >
                     <Heart
-                        size={18}
-                        fill={favorito ? "#B51B00" : "none"}
-                        className={favorito ? "text-[#B51B00]" : ""}
+                        size={19}
+                        fill={favorito ? "#DC2626" : "none"}
+                        className={favorito ? "text-red-600" : ""}
                     />
                 </button>
 
-                {/* Link para detalhes */}
-                <NavLink
-                    to={linkProduto}
-                    state={{ produto }}
-                    className="flex h-full w-full items-center justify-center"
+                {/* Estoque */}
+                <span
+                    className={`absolute bottom-3 left-3 rounded-full px-3 py-1 text-[10px] font-medium ${
+                        temEstoque
+                            ? "bg-[#E3F3E5] text-[#347343]"
+                            : "bg-white text-gray-500"
+                    }`}
                 >
-                    <img
-                        src={produto.imagem || produto.img}
-                        alt={produto.nome}
-                        className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
-                    />
-                </NavLink>
+                    {temEstoque ? "Em estoque" : "Indisponível"}
+                </span>
 
             </div>
 
             {/* Informações */}
-            <div className="p-3 sm:p-4">
+            <div className="flex flex-1 flex-col p-3 sm:p-4">
 
-                {/* Estoque */}
-                <div className="mb-2">
-                    <span
-                        className={`rounded-md px-2 py-1 text-[9px] font-semibold sm:text-[10px] ${Number(produto.estoque) > 0
-                            ? "bg-[#E0F8E9] text-[#168A46]"
-                            : "bg-gray-100 text-gray-500"
-                            }`}
-                    >
-                        {Number(produto.estoque) > 0
-                            ? "Em estoque"
-                            : "Indisponível"}
-                    </span>
-                </div>
-
-                {/* Nome com link para detalhes */}
+                {/* Nome */}
                 <NavLink
                     to={linkProduto}
                     state={{ produto }}
                     className="block"
                 >
-                    <h3 className="min-h-[40px] text-xs font-semibold leading-5 text-[#211B1B] transition group-hover:text-[#B51B00] sm:text-sm">
+                    <h3 className="min-h-[38px] text-xs font-medium leading-relaxed text-[#45342B] transition hover:text-[#A83E17] sm:text-sm">
                         {produto.nome}
                     </h3>
                 </NavLink>
 
                 {/* Avaliação */}
-                <div className="mt-2 flex items-center gap-1 text-xs">
+                {avaliacao > 0 && (
+                    <div className="mt-2 flex items-center gap-1 text-xs">
+                        <Star
+                            size={13}
+                            fill="#E9A23B"
+                            className="text-[#E9A23B]"
+                        />
 
-                    <Star
-                        size={13}
-                        fill="#F5A623"
-                        className="text-[#F5A623]"
-                    />
+                        <span className="font-semibold text-[#57483F]">
+                            {avaliacao.toFixed(1)}
+                        </span>
 
-                    <span className="font-semibold text-gray-700">
-                        {Number(produto.avaliacao ?? 0).toFixed(1)}
-                    </span>
-
-                    <span className="text-gray-400">
-                        (avaliações)
-                    </span>
-
-                </div>
+                        <span className="text-gray-400">
+                            Avaliação
+                        </span>
+                    </div>
+                )}
 
                 {/* Preço */}
                 <div className="mt-3">
 
                     {Number(produto.precoAntigo) > 0 && (
-                        <p className="text-[10px] text-gray-400 line-through sm:text-xs">
+                        <p className="text-xs text-gray-400 line-through">
                             {formatarPreco(produto.precoAntigo)}
                         </p>
                     )}
 
-                    <p className="text-base font-extrabold text-[#B51B00] sm:text-lg">
+                    <p className="text-base font-bold tracking-tight text-black sm:text-lg">
                         {formatarPreco(produto.preco)}
                     </p>
 
-                    <p className="mt-0.5 text-[10px] text-gray-500">
+                    <p className="mt-1 text-[10px] text-[#88766B] sm:text-xs">
                         ou em até 3x sem juros
                     </p>
 
@@ -137,16 +163,22 @@ export default function CardProduto({
                 {/* Tamanhos */}
                 {Array.isArray(produto.tamanhos) &&
                     produto.tamanhos.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-1">
+                        <div className="mt-4 border-t border-[#F0E5DE] pt-3">
 
-                            {produto.tamanhos.map((tamanho) => (
-                                <span
-                                    key={tamanho}
-                                    className="rounded border border-[#EEE5E1] px-1.5 py-0.5 text-[9px] text-gray-500"
-                                >
-                                    {tamanho}
-                                </span>
-                            ))}
+                            <p className="mb-2 text-[10px] font-medium text-[#88766B]">
+                                Tamanhos disponíveis
+                            </p>
+
+                            <div className="flex flex-wrap gap-2">
+                                {produto.tamanhos.map((tamanho) => (
+                                    <span
+                                        key={tamanho}
+                                        className="rounded-md border border-[#E9DDD4] bg-[#FAF7F4] px-2.5 py-1 text-[10px] font-medium text-[#574337]"
+                                    >
+                                        {tamanho}
+                                    </span>
+                                ))}
+                            </div>
 
                         </div>
                     )}
@@ -154,9 +186,12 @@ export default function CardProduto({
                 {/* Carrinho */}
                 <button
                     type="button"
-                    disabled={Number(produto.estoque) <= 0}
+                    disabled={!temEstoque}
                     onClick={() => adicionarCarrinho(produto)}
-                    className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#B51B00] py-2.5 text-xs font-bold text-white transition hover:bg-[#941600] disabled:cursor-not-allowed disabled:bg-gray-300"
+                    className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:brightness-90 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-gray-300"
+                    style={{
+                        backgroundColor: temEstoque ? corPrimaria : undefined,
+                    }}
                 >
                     {adicionado ? (
                         <>
@@ -166,7 +201,7 @@ export default function CardProduto({
                     ) : (
                         <>
                             <ShoppingCart size={16} />
-                            Adicionar
+                            Adicionar ao carrinho
                         </>
                     )}
                 </button>

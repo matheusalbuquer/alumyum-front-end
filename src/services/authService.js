@@ -14,6 +14,8 @@ export async function login(email, senha) {
     }
 
     const data = await response.json();
+    console.log("RESPOSTA DO LOGIN:", data);
+
 
     localStorage.setItem("token", data.token);
 

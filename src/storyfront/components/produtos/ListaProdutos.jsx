@@ -10,7 +10,13 @@ export default function ListaProdutos({
     alternarFavorito,
     adicionarCarrinho,
     carrinho = [],
+    personalizacao = {},
 }) {
+    const corPrimaria = personalizacao.corPrimaria || "#873713";
+    const corFundo = personalizacao.corFundo || "#FAF9F7";
+    const corSecundaria = personalizacao.corSecundaria || "#F5EDE7";
+    const corTexto = personalizacao.corTexto || "#321D15";
+
     return (
         <div className="min-w-0">
 
@@ -18,18 +24,27 @@ export default function ListaProdutos({
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 
                 <div>
-                    <h2 className="text-lg font-bold text-[#211B1B]">
+                    <h2
+                        className="text-lg font-bold"
+                        style={{ color: corTexto }}
+                    >
                         {categoriaAtiva === "Todas"
                             ? "Todos os produtos"
-                            : categoriaAtiva}
+                            : categoriaAtiva || "Todos os produtos"}
                     </h2>
 
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p
+                        className="mt-1 text-xs"
+                        style={{ color: `${corTexto}99` }}
+                    >
                         {produtos.length} produtos encontrados
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-gray-500">
+                <div
+                    className="flex items-center gap-2 text-xs"
+                    style={{ color: `${corTexto}99` }}
+                >
                     <Grid2X2 size={17} />
                     Exibindo {produtos.length} produtos
                 </div>
@@ -39,22 +54,21 @@ export default function ListaProdutos({
             {/* Grade de produtos */}
             {produtos.length > 0 ? (
 
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3 2xl:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 sm:gap-5">
 
                     {produtos.map((produto) => (
                         <CardProduto
                             key={produto.id}
                             produto={produto}
                             favorito={favoritos.some(
-                                (id) =>
-                                    String(id) === String(produto.id)
+                                (id) => String(id) === String(produto.id)
                             )}
                             alternarFavorito={alternarFavorito}
                             adicionarCarrinho={adicionarCarrinho}
                             adicionado={carrinho.some(
-                                (item) =>
-                                    String(item.id) === String(produto.id)
+                                (item) => String(item.id) === String(produto.id)
                             )}
+                            personalizacao={personalizacao}
                         />
                     ))}
 
@@ -62,18 +76,31 @@ export default function ListaProdutos({
 
             ) : (
 
-                <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#E5DAD6] bg-white p-6 text-center">
+                <div
+                    className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center"
+                    style={{
+                        borderColor: corSecundaria,
+                        backgroundColor: corFundo,
+                    }}
+                >
 
                     <Package
                         size={45}
-                        className="mb-4 text-[#C9B9B3]"
+                        className="mb-4"
+                        style={{ color: corPrimaria }}
                     />
 
-                    <h3 className="font-bold text-[#211B1B]">
+                    <h3
+                        className="font-bold"
+                        style={{ color: corTexto }}
+                    >
                         Nenhum produto encontrado
                     </h3>
 
-                    <p className="mt-2 text-sm text-gray-500">
+                    <p
+                        className="mt-2 text-sm"
+                        style={{ color: `${corTexto}99` }}
+                    >
                         Tente alterar os filtros ou realizar outra busca.
                     </p>
 

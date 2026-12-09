@@ -18,6 +18,7 @@ import Ia from "./pages/ia/Ia";
 import Whatsapp from "./pages/whatsapp/Whatsapp";
 import Settings from "./pages/settings/Settings";
 import Deliveries from "./pages/deliveries/Deliveries";
+import PersonalizacaoVitrine from "./pages/personalizacao/PersonalizacaoVitrine";
 
 // Super Admin
 import DashboardSuperAdmin from "./superadmfront/pages/SuperAdm";
@@ -51,6 +52,7 @@ function App() {
                     <Route path="/ia" element={<Ia />} />
                     <Route path="/whatsapp" element={<Whatsapp />} />
                     <Route path="/settings" element={<Settings />} />
+                    <Route path="/personalizacao/vitrine" element={<PersonalizacaoVitrine />}/>
 
                     {/* Super Admin */}
                     <Route

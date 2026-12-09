@@ -1,5 +1,5 @@
 
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 
 import {
     categorias,
@@ -20,162 +20,178 @@ export default function FiltrosProdutos({
     setPaginaAtual,
     limparFiltros,
 }) {
+    const temFiltrosAtivos =
+        categoriaAtiva !== "Todas" ||
+        tamanhoAtivo !== "" ||
+        precoMaximo < 400 ||
+        somenteEstoque;
+
     return (
-        <aside className="h-fit rounded-2xl border border-[#EEE5E1] bg-white p-5">
+        <aside className="w-full rounded-2xl border border-[#EEE5E1] bg-white p-5">
 
-            <div className="mb-5 flex items-center justify-between">
-
-                <h2 className="flex items-center gap-2 font-bold text-[#211B1B]">
+            {/* Cabeçalho */}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
                     <SlidersHorizontal
                         size={19}
                         className="text-[#B51B00]"
                     />
-                    Filtros
-                </h2>
 
-                <button
-                    type="button"
-                    onClick={limparFiltros}
-                    className="text-xs font-semibold text-[#B51B00] hover:underline"
-                >
-                    Limpar
-                </button>
+                    <h2 className="font-bold text-[#211B1B]">
+                        Filtrar produtos
+                    </h2>
+                </div>
 
+                {temFiltrosAtivos && (
+                    <button
+                        type="button"
+                        onClick={limparFiltros}
+                        className="flex items-center gap-1 text-xs font-semibold text-[#B51B00] transition hover:underline"
+                    >
+                        <X size={14} />
+                        Limpar filtros
+                    </button>
+                )}
             </div>
 
             {/* Categorias */}
-            <div className="border-b border-[#F0EAE7] pb-5">
-
-                <h3 className="mb-3 text-sm font-bold text-[#211B1B]">
+            <div className="mb-5">
+                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                     Categorias
                 </h3>
 
-                <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                    {categorias.map((categoria) => {
+                        const quantidade =
+                            categoria === "Todas"
+                                ? produtos.length
+                                : produtos.filter(
+                                      (p) => p.categoria === categoria
+                                  ).length;
 
-                    {categorias.map((categoria) => (
-                        <label
-                            key={categoria}
-                            className="flex cursor-pointer items-center justify-between gap-2 text-sm text-gray-600"
-                        >
-                            <span className="flex items-center gap-2">
+                        const ativa = categoriaAtiva === categoria;
 
-                                <input
-                                    type="radio"
-                                    name="categoria-filtro"
-                                    checked={categoriaAtiva === categoria}
-                                    onChange={() => {
-                                        setCategoriaAtiva(categoria);
-                                        setPaginaAtual(1);
-                                    }}
-                                    className="accent-[#B51B00]"
-                                />
-
+                        return (
+                            <button
+                                key={categoria}
+                                type="button"
+                                onClick={() => {
+                                    setCategoriaAtiva(categoria);
+                                    setPaginaAtual(1);
+                                }}
+                                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition ${
+                                    ativa
+                                        ? "border-[#B51B00] bg-[#B51B00] text-white"
+                                        : "border-[#EEE5E1] bg-white text-gray-600 hover:border-[#B51B00] hover:text-[#B51B00]"
+                                }`}
+                            >
                                 {categoria}
 
-                            </span>
-
-                            <span className="text-xs text-gray-400">
-                                {categoria === "Todas"
-                                    ? produtos.length
-                                    : produtos.filter(
-                                        (p) => p.categoria === categoria
-                                    ).length}
-                            </span>
-
-                        </label>
-                    ))}
-
+                                <span
+                                    className={`text-[10px] ${
+                                        ativa
+                                            ? "text-white/75"
+                                            : "text-gray-400"
+                                    }`}
+                                >
+                                    {quantidade}
+                                </span>
+                            </button>
+                        );
+                    })}
                 </div>
-
             </div>
 
-            {/* Tamanhos */}
-            <div className="border-b border-[#F0EAE7] py-5">
+            <div className="h-px bg-[#F0EAE7]" />
 
-                <h3 className="mb-3 text-sm font-bold text-[#211B1B]">
-                    Tamanho
-                </h3>
+            {/* Outros filtros */}
+            <div className="grid grid-cols-1 gap-6 pt-5 sm:grid-cols-2 lg:grid-cols-3">
 
-                <div className="flex  flex-wrap gap-2">
+                {/* Tamanhos */}
+                <div>
+                    <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-gray-500">
+                        Tamanho
+                    </h3>
 
-                    {tamanhos.map((tamanho) => (
-                        <button
-                            key={tamanho}
-                            type="button"
-                            onClick={() => {
-                                setTamanhoAtivo(
-                                    tamanhoAtivo === tamanho ? "" : tamanho
-                                );
-                                setPaginaAtual(1);
-                            }}
-                            className={`flex cursor-pointer h-9 min-w-10 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition ${tamanhoAtivo === tamanho
-                                ? "border-[#B51B00] bg-[#B51B00] text-white"
-                                : "border-[#E8DEDA] text-gray-600 hover:border-[#B51B00]"
-                                }`}
-                        >
-                            {tamanho}
-                        </button>
-                    ))}
+                    <div className="flex flex-wrap gap-2">
+                        {tamanhos.map((tamanho) => {
+                            const ativo = tamanhoAtivo === tamanho;
 
+                            return (
+                                <button
+                                    key={tamanho}
+                                    type="button"
+                                    onClick={() => {
+                                        setTamanhoAtivo(
+                                            ativo ? "" : tamanho
+                                        );
+                                        setPaginaAtual(1);
+                                    }}
+                                    className={`flex h-9 min-w-10 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition ${
+                                        ativo
+                                            ? "border-[#B51B00] bg-[#B51B00] text-white"
+                                            : "border-[#E8DEDA] text-gray-600 hover:border-[#B51B00] hover:text-[#B51B00]"
+                                    }`}
+                                >
+                                    {tamanho}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
 
-            </div>
+                {/* Preço */}
+                <div>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                        <h3 className="text-xs font-bold uppercase tracking-wide text-gray-500">
+                            Faixa de preço
+                        </h3>
 
-            {/* Preço */}
-            <div className="border-b border-[#F0EAE7] py-5">
-
-                <h3 className="mb-4 text-sm font-bold text-[#211B1B]">
-                    Faixa de preço
-                </h3>
-
-                <input
-                    type="range"
-                    min="0"
-                    max="400"
-                    step="10"
-                    value={precoMaximo}
-                    onChange={(e) => {
-                        setPrecoMaximo(Number(e.target.value));
-                        setPaginaAtual(1);
-                    }}
-                    className="w-full cursor-pointer accent-[#B51B00]"
-                />
-
-                <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
-                    <span>R$ 0</span>
-
-                    <strong className="text-[#B51B00]">
-                        Até {formatarPreco(precoMaximo)}
-                    </strong>
-                </div>
-
-            </div>
-
-            {/* Estoque */}
-            <div className="pt-5">
-
-                <h3 className="mb-3 text-sm font-bold text-[#211B1B]">
-                    Disponibilidade
-                </h3>
-
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-600">
+                        <span className="text-xs font-semibold text-[#B51B00]">
+                            Até {formatarPreco(precoMaximo)}
+                        </span>
+                    </div>
 
                     <input
-                        type="checkbox"
-                        checked={somenteEstoque}
+                        type="range"
+                        min="0"
+                        max="400"
+                        step="10"
+                        value={precoMaximo}
                         onChange={(e) => {
-                            setSomenteEstoque(e.target.checked);
+                            setPrecoMaximo(Number(e.target.value));
                             setPaginaAtual(1);
                         }}
-                        className="h-4 w-4 accent-[#B51B00]"
+                        className="w-full cursor-pointer accent-[#B51B00]"
                     />
 
-                    Somente produtos em estoque
+                    <div className="mt-1 flex justify-between text-[11px] text-gray-400">
+                        <span>R$ 0</span>
+                        <span>R$ 400+</span>
+                    </div>
+                </div>
 
-                </label>
+                {/* Disponibilidade */}
+                <div>
+                    <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-gray-500">
+                        Disponibilidade
+                    </h3>
 
+                    <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm text-gray-600">
+                        <input
+                            type="checkbox"
+                            checked={somenteEstoque}
+                            onChange={(e) => {
+                                setSomenteEstoque(e.target.checked);
+                                setPaginaAtual(1);
+                            }}
+                            className="h-4 w-4 accent-[#B51B00]"
+                        />
+
+                        Somente em estoque
+                    </label>
+                </div>
             </div>
-
         </aside>
     );
 }

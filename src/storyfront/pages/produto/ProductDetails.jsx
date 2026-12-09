@@ -12,14 +12,24 @@ import GaleriaProduto from "../../components/produto/GaleriaProduto";
 import InformacoesProduto from "../../components/produto/InformaçõesProduto";
 import AbasProduto from "../../components/produto/AbasProduto";
 
-// URL do backend
+import { buscarPersonalizacaoPublica } from "../../../services/personalizacaoService";
+
 const BACKEND_URL = "http://localhost:8080";
 
-// Normaliza os caminhos das imagens
-function resolverImagem(url) {
-    if (!url) return "";
+const personalizacaoPadrao = {
+    logoUrl: "",
+    corPrimaria: "#873713",
+    corSecundaria: "#F5EDE7",
+    corFundo: "#FAF9F7",
+    corTexto: "#321D15",
+    bannerUrl: "",
+    bannerTitulo: "Vista seu estilo.",
+    bannerDescricao: "Descubra peças que combinam com você.",
+    bannerBotaoTexto: "Comprar",
+};
 
-    if (typeof url !== "string") return "";
+function resolverImagem(url) {
+    if (!url || typeof url !== "string") return "";
 
     if (url.startsWith("http://") || url.startsWith("https://")) {
         return url;
@@ -36,7 +46,36 @@ export default function ProductDetails() {
 
     const produto = location.state?.produto;
 
-    // Prepara as imagens do produto
+    const [personalizacao, setPersonalizacao] = useState(
+        personalizacaoPadrao
+    );
+
+    const [imagemAtiva, setImagemAtiva] = useState(null);
+    const [tamanhoSelecionado, setTamanhoSelecionado] = useState("");
+    const [quantidade, setQuantidade] = useState(1);
+    const [favorito, setFavorito] = useState(false);
+
+    // Carregar personalização pública da loja
+    useEffect(() => {
+        async function carregarPersonalizacao() {
+            try {
+                const dados = await buscarPersonalizacaoPublica(slug);
+
+                setPersonalizacao({
+                    ...personalizacaoPadrao,
+                    ...dados,
+                    logoUrl: resolverImagem(dados.logoUrl),
+                    bannerUrl: resolverImagem(dados.bannerUrl),
+                });
+            } catch (error) {
+                console.error("Erro ao carregar personalização:", error);
+                setPersonalizacao(personalizacaoPadrao);
+            }
+        }
+
+        if (slug) carregarPersonalizacao();
+    }, [slug]);
+
     const imagensOriginais = (
         Array.isArray(produto?.imagens) && produto.imagens.length > 0
             ? produto.imagens
@@ -47,7 +86,6 @@ export default function ProductDetails() {
             ].filter(Boolean)
     );
 
-    // Padroniza todas as imagens
     const imagensProduto = imagensOriginais
         .map((imagem, index) => {
             const src = typeof imagem === "string"
@@ -61,72 +99,55 @@ export default function ProductDetails() {
             return {
                 id: imagem?.id ?? index,
                 src: resolverImagem(src),
-                alt:
-                    imagem?.alt ||
-                    produto?.nome ||
-                    "Imagem do produto",
+                alt: imagem?.alt || produto?.nome || "Imagem do produto",
             };
         })
         .filter(imagem => imagem.src);
-
-    // Estados
-    const [imagemAtiva, setImagemAtiva] = useState(
-        () => imagensProduto[0] || null
-    );
 
     const variacoes = (produto?.variacoes || []).filter(
         variacao => variacao.ativo !== false
     );
 
-    const [tamanhoSelecionado, setTamanhoSelecionado] = useState(
-        variacoes[0]?.tamanho || ""
-    );
-
-    const [quantidade, setQuantidade] = useState(1);
-    const [favorito, setFavorito] = useState(false);
-
-    // Atualiza a imagem quando o produto mudar
+    // Atualizar imagem e variação ao trocar de produto
     useEffect(() => {
         setImagemAtiva(imagensProduto[0] || null);
-    }, [produto]);
-
-    // Atualiza o tamanho quando o produto mudar
-    useEffect(() => {
         setTamanhoSelecionado(variacoes[0]?.tamanho || "");
         setQuantidade(1);
-    }, [produto]);
+        setFavorito(false);
+    }, [produto?.id]);
 
-    // Validação do produto
     if (!produto || String(produto.id) !== String(id)) {
         return (
-            <main className="flex min-h-screen flex-col items-center justify-center bg-white px-4 text-center font-['Poppins']">
-
-                <h1 className="text-2xl font-bold text-[#211B1B]">
+            <main
+                className="flex min-h-screen flex-col items-center justify-center px-4 text-center font-['Poppins']"
+                style={{
+                    backgroundColor: personalizacao.corFundo,
+                    color: personalizacao.corTexto,
+                }}
+            >
+                <h1 className="text-2xl font-bold">
                     Produto não encontrado
                 </h1>
 
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 text-sm opacity-70">
                     Não foi possível carregar os detalhes deste produto.
                 </p>
 
                 <Link
-                    to={`/${slug}/products`}
-                    className="mt-6 rounded-lg bg-[#B51B00] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#941600]"
+                    to={`/${slug}`}
+                    className="mt-6 rounded-xl px-6 py-3 text-sm font-semibold text-white"
+                    style={{ backgroundColor: personalizacao.corPrimaria }}
                 >
-                    Voltar aos produtos
+                    Voltar à loja
                 </Link>
-
             </main>
         );
     }
 
-    // Localiza a variação selecionada
     const variacaoSelecionada = variacoes.find(
-        variacao =>
-            variacao.tamanho === tamanhoSelecionado
+        variacao => variacao.tamanho === tamanhoSelecionado
     );
 
-    // Verifica se a variação está no carrinho
     const produtoNoCarrinho = itens.find(
         item =>
             String(item.variacaoProdutoId) ===
@@ -139,13 +160,11 @@ export default function ProductDetails() {
         variacaoSelecionada?.estoque ?? 0
     );
 
-    // Alterar tamanho
     function alterarTamanho(tamanho) {
         setTamanhoSelecionado(tamanho);
         setQuantidade(1);
     }
 
-    // Alterar quantidade
     function alterarQuantidade(valor) {
         setQuantidade(atual =>
             Math.min(
@@ -155,7 +174,6 @@ export default function ProductDetails() {
         );
     }
 
-    // Adicionar ao carrinho
     function adicionarProduto() {
         if (!variacaoSelecionada) {
             alert("Selecione uma variação disponível.");
@@ -181,24 +199,36 @@ export default function ProductDetails() {
         }
     }
 
+    const estilosVitrine = {
+        "--cor-primaria": personalizacao.corPrimaria,
+        "--cor-secundaria": personalizacao.corSecundaria,
+        "--cor-fundo": personalizacao.corFundo,
+        "--cor-texto": personalizacao.corTexto,
+    };
+
     return (
-        <div className="min-h-screen bg-white">
+        <div
+            style={{
+                ...estilosVitrine,
+                backgroundColor: "var(--cor-fundo)",
+                color: "var(--cor-texto)",
+            }}
+            className="min-h-screen font-['Poppins']"
+        >
+            <Navbar personalizacao={personalizacao} />
 
-            <Navbar />
+           
 
-            <Sidebar />
+            <main className="min-h-screen px-4 pb-10 pt-[90px] lg:ml-[265px] lg:px-6">
 
-            <main className="min-h-screen px-4 pb-10 pt-[90px] font-['Poppins'] lg:ml-[265px] lg:px-6">
-
-                {/* Breadcrumb */}
                 <BreadcrumbProduto
                     categoria={produto.categoria}
                     nome={produto.nome}
+                    personalizacao={personalizacao}
                 />
 
                 <section className="grid grid-cols-1 gap-8 lg:grid-cols-[1.05fr_1fr]">
 
-                    {/* Galeria */}
                     <GaleriaProduto
                         imagens={imagensProduto}
                         imagemAtiva={imagemAtiva}
@@ -206,18 +236,16 @@ export default function ProductDetails() {
                         favorito={favorito}
                         setFavorito={setFavorito}
                         desconto={produto.desconto}
+                        personalizacao={personalizacao}
                     />
 
-                    {/* Informações */}
                     <InformacoesProduto
                         produto={{
                             ...produto,
                             preco:
                                 variacaoSelecionada?.preco ??
                                 produto.preco,
-
                             estoque: estoqueDisponivel,
-
                             tamanhos: [
                                 ...new Set(
                                     variacoes
@@ -234,15 +262,17 @@ export default function ProductDetails() {
                         setFavorito={setFavorito}
                         adicionado={adicionado}
                         adicionarCarrinho={adicionarProduto}
+                        personalizacao={personalizacao}
                     />
 
                 </section>
 
-                {/* Abas */}
-                <AbasProduto produto={produto} />
+                <AbasProduto
+                    produto={produto}
+                    personalizacao={personalizacao}
+                />
 
             </main>
-
         </div>
     );
 }

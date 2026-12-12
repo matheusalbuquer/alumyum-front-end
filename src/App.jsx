@@ -5,7 +5,7 @@ import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 //Landing Page
-import LandingPage from "./landingpage/pages/LandingPage";
+import LandingPage from "./landingpage/landingpage/pages/LandingPage";
 
 // Dashboard
 import Login from "./pages/login/Login";
@@ -19,6 +19,7 @@ import Whatsapp from "./pages/whatsapp/Whatsapp";
 import Settings from "./pages/settings/Settings";
 import Deliveries from "./pages/deliveries/Deliveries";
 import PersonalizacaoVitrine from "./pages/personalizacao/PersonalizacaoVitrine";
+import Payments from "./pages/payments/Payments";
 
 // Super Admin
 import DashboardSuperAdmin from "./superadmfront/pages/SuperAdm";
@@ -32,6 +33,7 @@ import Help from "./storyfront/pages/help/Help";
 import About from "./storyfront/pages/about/About";
 import Categorias from "./storyfront/pages/categorias/Categorias";
 import Finalizar from "./storyfront/pages/finalizar/Finalizar";
+import PDV from "./pages/pdv/PDV";
 
 function App() {
     return (
@@ -44,11 +46,14 @@ function App() {
                     {/* Dashboard */}
                     <Route path="/login" element={<Login />} />
                     <Route path="/dashboard" element={<Dashboard />} />
+
+                    <Route path="/pdv" element={<PDV />} />
                     <Route path="/conversations" element={<Conversations />} />
                     <Route path="/catalog" element={<Catalog />} />
                     <Route path="/orders" element={<Orders />} />
                     <Route path="/reports" element={<Reports />} />
                     <Route path="/deliveries" element={<Deliveries />} />
+                    <Route path="/payments" element={<Payments />} />
                     <Route path="/ia" element={<Ia />} />
                     <Route path="/whatsapp" element={<Whatsapp />} />
                     <Route path="/settings" element={<Settings />} />

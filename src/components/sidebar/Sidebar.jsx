@@ -10,71 +10,37 @@ import {
   File,
   Truck,
   Store,
+  ShoppingCart,
+  CreditCard,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
 
 function Sidebar() {
-
   const menuItems = [
-    {
-      label: "Dashboard",
-      icon: LayoutDashboard,
-      path: "/dashboard",
-    },
-    {
-      label: "Conversas",
-      icon: MessageCircle,
-      path: "/conversations",
-    },
-    {
-      label: "Catálogo",
-      icon: ShoppingBag,
-      path: "/catalog",
-    },
-    {
-      label: "Pedidos",
-      icon: Clipboard,
-      path: "/orders",
-    },
-    {
-      label: "Relatórios",
-      icon: File,
-      path: "/reports",
-    },
-    {
-      label: "Entregas",
-      icon: Truck,
-      path: "/deliveries",
-    },
-    {
-      label: "IA",
-      icon: Sparkles,
-      path: "/ia",
-    },
-    {
-      label: "Whatsapp",
-      icon: QrCode,
-      path: "/whatsapp",
-    },
+    { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
+    { label: "PDV", icon: ShoppingCart, path: "/pdv" },
+    { label: "Conversas", icon: MessageCircle, path: "/conversations" },
+    { label: "Catálogo", icon: ShoppingBag, path: "/catalog" },
+    { label: "Pedidos", icon: Clipboard, path: "/orders" },
+    { label: "Pagamentos", icon: CreditCard, path: "/payments" },
+    { label: "Relatórios", icon: File, path: "/reports" },
+    { label: "Entregas", icon: Truck, path: "/deliveries" },
+    { label: "IA", icon: Sparkles, path: "/ia" },
+    { label: "Whatsapp", icon: QrCode, path: "/whatsapp" },
     {
       label: "Personalizar vitrine",
       icon: Store,
       path: "/personalizacao/vitrine",
     },
-    {
-      label: "Configurações",
-      icon: Settings,
-      path: "/settings",
-    },
+    { label: "Configurações", icon: Settings, path: "/settings" },
   ];
 
   return (
-    <aside className="sticky flex h-screen w-64 flex-col bg-white shadow-md shadow-[#EBC4B8]">
+    <aside className="sticky top-0 z-30 flex h-screen h-dvh w-64 shrink-0 flex-col self-start bg-white shadow-md shadow-[#EBC4B8]">
 
       {/* Logo */}
-      <div className="mb-4 flex h-20 items-center justify-start gap-2 px-6">
-
+      <div className="mb-4 flex h-20 shrink-0 items-center justify-start gap-2 px-6">
         <h1 className="font-['Fira_Code'] text-xl font-bold text-temp-1">
           Cabide
         </h1>
@@ -93,14 +59,12 @@ function Sidebar() {
           <path d="M9 5a3 3 0 1 1 5.1 2.1l-1.5 1.5A2 2 0 0 0 12 10v1" />
           <path d="M4 21a2 2 0 0 1-1.1-3.7L12 11l9.2 6.4A2 2 0 0 1 20 21Z" />
         </svg>
-
       </div>
 
-      {/* Menu */}
-      <nav className="flex-1 border-b border-[#EBC4B8] px-3">
+      {/* Navegação */}
+      <nav className="min-h-0 flex-1 overflow-y-auto border-b border-[#EBC4B8] px-3">
 
         {menuItems.map((item) => {
-
           const Icon = item.icon;
 
           return (
@@ -116,9 +80,7 @@ function Sidebar() {
               }
             >
               <Icon size={18} />
-
               <span>{item.label}</span>
-
             </NavLink>
           );
         })}
@@ -126,10 +88,8 @@ function Sidebar() {
       </nav>
 
       {/* Usuário */}
-      <div className="p-4">
-
+      <div className="shrink-0 border-t border-[#EBC4B8] p-4">
         <div className="flex items-center gap-3">
-
           <NavLink to="/superadmin">
             <div className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-bege text-sm font-semibold text-temp-1 hover:border hover:border-temp-1">
               M
@@ -140,12 +100,10 @@ function Sidebar() {
             <p className="font-['Poppins'] text-sm font-semibold text-temp-1">
               Matheus
             </p>
-
             <p className="text-xs text-slate-500">
               Administrador
             </p>
           </div>
-
         </div>
 
         <NavLink
@@ -154,7 +112,6 @@ function Sidebar() {
         >
           Sair
         </NavLink>
-
       </div>
 
     </aside>

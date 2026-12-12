@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Fira+Code:wght@300..700&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Poppins:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 body {
@@ -31,3 +31,198 @@ html {
     --color-branquim: #ffffff;
     --color-grey: #d8d8d8;
 }
+
+/* ========================================
+   ANIMAÇÕES CABIDE
+======================================== */
+
+@keyframes cabide-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cabide-fade-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cabide-fade-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cabide-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes cabide-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes cabide-shine {
+  from {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+
+.anim-fade-up {
+  opacity: 0;
+  animation: cabide-fade-up 0.8s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.anim-fade-left {
+  opacity: 0;
+  animation: cabide-fade-left 0.9s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.anim-fade-right {
+  opacity: 0;
+  animation: cabide-fade-right 0.8s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.anim-float {
+  animation: cabide-float 5s ease-in-out infinite;
+}
+
+.anim-pulse {
+  animation: cabide-pulse 9s ease-in-out infinite;
+}
+
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.delay-600 { animation-delay: 600ms; }
+.delay-700 { animation-delay: 700ms; }
+.delay-800 { animation-delay: 800ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up,
+  .anim-fade-left,
+  .anim-fade-right,
+  .anim-float,
+  .anim-pulse {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* Entrada dos planos */
+@keyframes plano-entrada {
+    from {
+        opacity: 0;
+        transform: translateY(45px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.plano-animado {
+    opacity: 0;
+    animation: plano-entrada 0.8s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.plano-delay-1 {
+    animation-delay: 0.15s;
+}
+
+.plano-delay-2 {
+    animation-delay: 0.35s;
+}
+
+.plano-delay-3 {
+    animation-delay: 0.55s;
+}
+
+/* Interação dos cards */
+.plano-card {
+    transition:
+        transform 0.4s cubic-bezier(.22, 1, .36, 1),
+        box-shadow 0.4s ease;
+}
+
+.plano-card:hover {
+    transform: translateY(-12px) scale(1.025);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.22);
+}
+
+/* Brilho sutil do Master */
+.plano-master {
+    position: relative;
+}
+
+.plano-master::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: linear-gradient(
+        135deg,
+        #ffb81f,
+        #e8301f,
+        #ff6a4d
+    );
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.4s ease;
+}
+
+.plano-master:hover::before {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plano-animado {
+        animation: none;
+        opacity: 1;
+    }
+
+    .plano-card,
+    .plano-master::before {
+        transition: none;
+    }
+
+    .plano-card:hover {
+        transform: none;
+    }
+}
+/*final planos*/

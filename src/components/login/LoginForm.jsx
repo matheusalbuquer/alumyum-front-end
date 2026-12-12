@@ -1,8 +1,8 @@
+
 import { useState } from "react";
-import Logo from "../../assets/images/logo.png";
 import { api } from "../../services/api";
-import { NavLink } from "react-router-dom";
-import { ChevronLeft } from "lucide-react"
+import { Link } from "react-router-dom";
+import { ChevronLeft, ArrowRight } from "lucide-react";
 
 function LoginForm() {
   const [email, setEmail] = useState("");
@@ -20,7 +20,7 @@ function LoginForm() {
       const response = await api("/auth/login", {
         method: "POST",
         body: JSON.stringify({
-          email: email,
+          email,
           senha: password,
         }),
       });
@@ -31,13 +31,10 @@ function LoginForm() {
 
       const data = await response.json();
 
-      console.log("Login realizado:", data);
-
-      // Salva o JWT
       localStorage.setItem("token", data.token);
 
-      // Depois podemos trocar isso pelo React Router
       window.location.href = "/dashboard";
+
     } catch (error) {
       console.error(error);
       setError(error.message || "Erro ao realizar login.");
@@ -47,46 +44,42 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center  px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full z-10 max-w-sm rounded-2xl border border-[#EBC4B8] bg-white p-8 shadow-2xl"
+    <div className="w-full">
+
+      {/* Voltar */}
+      <Link
+        to="/"
+        className="mb-10 inline-flex items-center gap-2 text-sm text-[#A78D8D] transition-all duration-300 hover:gap-3 hover:text-[#E30613] anim-fade-up"
       >
+        <ChevronLeft size={18} />
+        Voltar ao início
+      </Link>
 
+      {/* Cabeçalho */}
+      <div className="mb-9 anim-fade-up delay-200">
 
-        {/* Logo */}
-        <div className=" flex  mb-8 ">
-          <a href="/" className="top-7 relative hover:right-[10px]  transition duration-[3s] ">
-            <ChevronLeft className="hover:text-temp-1" /></a>
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E30613]">
+          Bem-vindo de volta
+        </span>
 
-          <div className="flex flex-col items-center">
-            <div className="flex h-20  items-center px-6 align-center gap-2 justify-start">
-              <h1 className="font-['Fira Code'] text-xl font-bold text-temp-1">
-                Cabide
+        <h1 className="mt-3 font-['Fraunces',serif] text-4xl font-semibold text-[#70151C]">
+          Entre na sua conta.
+        </h1>
 
-              </h1>
+        <p className="mt-3 text-sm leading-6 text-[#A78D8D]">
+          Acesse sua loja e continue de onde parou.
+        </p>
 
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B51B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-coat-hanger preview-icon"><path d="M9 5a3 3 0 1 1 5.1 2.1l-1.5 1.5A2 2 0 0 0 12 10v1" /><path d="M4 21a2 2 0 0 1-1.1-3.7L12 11l9.2 6.4A2 2 0 0 1 20 21Z" /></svg>
+      </div>
 
+      {/* Formulário */}
+      <form onSubmit={handleSubmit} className="space-y-5">
 
-            </div>
-
-
-            <p className="font-['Poppins'] text-center text-sm text-marrom-1 font-semibold ">
-              Entre na sua conta para continuar
-            </p>
-          </div>
-
-
-        </div>
-
-
-
-        {/* E-mail */}
-        <div className=" mb-5 font-['Poppins']">
+        {/* Email */}
+        <div className="anim-fade-up delay-300">
           <label
             htmlFor="email"
-            className="mb-2 block text-sm font-semibold text-marrom-1"
+            className="mb-2 block text-sm font-medium text-[#70151C]"
           >
             E-mail
           </label>
@@ -94,19 +87,20 @@ function LoginForm() {
           <input
             id="email"
             type="email"
+            autoComplete="email"
             placeholder="seu@email.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className=" w-full rounded-lg placeholder:bg-bege bg-bege px-4 py-3 text-sm text-marrom-1 placeholder-marrom-1 outline-none transition focus:border-temp-1 "
+            className="w-full rounded-xl border border-[#EADCDD] bg-white px-4 py-3.5 text-sm text-[#70151C] outline-none transition-all duration-300 placeholder:text-[#BCA6A6] hover:border-[#D7B8B9] focus:border-[#E30613] focus:ring-4 focus:ring-[#E30613]/10 focus:shadow-[0_5px_20px_rgba(227,6,19,0.06)]"
           />
         </div>
 
         {/* Senha */}
-        <div className="font-['Poppins'] mb-2 ">
+        <div className="anim-fade-up delay-400">
           <label
             htmlFor="password"
-            className="mb-2 block text-sm font-medium text-marrom-1"
+            className="mb-2 block text-sm font-medium text-[#70151C]"
           >
             Senha
           </label>
@@ -114,53 +108,72 @@ function LoginForm() {
           <input
             id="password"
             type="password"
-            placeholder="Sua senha"
+            autoComplete="current-password"
+            placeholder="Digite sua senha"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className=" w-full rounded-lg bg-bege px-4 py-3 text-sm text-marrom-1 placeholder-marrom-1 outline-none transition focus:border-temp-1 "
+            className="w-full rounded-xl border border-[#EADCDD] bg-white px-4 py-3.5 text-sm text-[#70151C] outline-none transition-all duration-300 placeholder:text-[#BCA6A6] hover:border-[#D7B8B9] focus:border-[#E30613] focus:ring-4 focus:ring-[#E30613]/10 focus:shadow-[0_5px_20px_rgba(227,6,19,0.06)]"
           />
         </div>
 
-        {/* Erro */}
-        {error && (
-          <div className="mt-3 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-400">
-            {error}
-          </div>
-        )}
-
-        {/* Esqueceu a senha */}
-        <div className="font-['Poppins'] mb-6 mt-3 flex justify-end">
+        {/* Esqueceu senha */}
+        <div className="flex justify-end anim-fade-up delay-500">
           <button
             type="button"
-            className="font-semibold text-sm cursor-pointer text-marrom-1 transition  hover:text-temp-1"
+            className="text-sm font-medium text-[#B5121B] transition-all duration-300 hover:translate-x-[-2px] hover:text-[#E30613]"
           >
             Esqueceu a senha?
           </button>
         </div>
 
+        {/* Erro */}
+        {error && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            {error}
+          </div>
+        )}
+
         {/* Entrar */}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="font-['Poppins'] cursor-pointer w-full rounded-lg bg-bege px-6 py-3 text-sm font-semibold text-temp-1 transition hover:bg-temp-1 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loading ? "Entrando..." : "Entrar"}
-        </button>
-
-        {/* Cadastro */}
-        <p className="font-['Poppins'] font-semibold mt-5 text-center text-sm text-marrom-1">
-          Não tem uma conta?{" "}
+        <div className="anim-fade-up delay-600">
           <button
-            type="button"
-            className="cursor-pointer  text-marrom-1 transition hover:text-temp-1"
+            type="submit"
+            disabled={loading}
+            className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#E30613] px-6 py-4 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#B5121B] hover:shadow-[0_8px_24px_rgba(227,6,19,0.20)] active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Cadastre-se
+            <span className="relative z-10">
+              {loading ? "Entrando..." : "Entrar na minha conta"}
+            </span>
+
+            {!loading && (
+              <ArrowRight
+                size={17}
+                className="relative z-10 transition-transform duration-300 group-hover:translate-x-1"
+              />
+            )}
+
+            <span className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
           </button>
-        </p>
+        </div>
 
       </form>
+
+      {/* Cadastro */}
+      <p className="mt-8 text-center text-sm text-[#A78D8D] anim-fade-up delay-700">
+        Não tem uma conta?{" "}
+        <Link
+          to="/cadastro"
+          className="font-semibold text-[#E30613] transition-colors duration-300 hover:text-[#B5121B]"
+        >
+          Criar conta
+        </Link>
+      </p>
+
+      {/* Rodapé mobile */}
+      <p className="mt-12 text-center text-xs text-[#BCA6A6] lg:hidden">
+        © 2026 Cabide. Todos os direitos reservados.
+      </p>
+
     </div>
   );
 }

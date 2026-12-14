@@ -14,6 +14,7 @@ import {
     enviarLogo,
     enviarBanner
 } from "../../services/personalizacaoService";
+import Header from "../../components/personalizacao/Header";
 
 const API_URL = "http://localhost:8080";
 
@@ -168,37 +169,14 @@ export default function PersonalizacaoVitrine() {
     // =====================================================
 
     return (
-        <div className="flex h-screen bg-white">
+        <div className="font-['Poppins'] flex h-screen bg-white">
 
             <Sidebar />
+            <main className="min-w-0 flex-1 px-5 py-18 md:py-6 lg:px-8 overflow-y-auto">
 
-            <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
+                <div className="max-auto max-w-8xl space-y-6 sm:space-y-8">
 
-                <div className="mx-auto max-w-7xl space-y-8">
-
-                    <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
-                        <div>
-                            <h1 className="text-2xl font-semibold text-[#E8301F]">
-                                Personalização da vitrine
-                            </h1>
-
-                            <p className="mt-1 text-sm text-gray-500">
-                                Personalize a identidade visual da sua loja.
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            disabled={salvando || carregando}
-                            onClick={salvarPersonalizacao}
-                            className="flex items-center justify-center gap-2 rounded-xl bg-[#E8301F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#872609] disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                            {salvando ? "Salvando..." : "Salvar alterações"}
-                        </button>
-
-                    </header>
-
+                    <Header />
                     {erro && (
                         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
                             {erro}

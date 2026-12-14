@@ -53,13 +53,13 @@ function Catalog() {
   // ==========================================
 
   useEffect(() => {
-  if (mostrarFormulario && formularioRef.current) {
-    formularioRef.current.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  }
-}, [mostrarFormulario, produtoEditando]);
+    if (mostrarFormulario && formularioRef.current) {
+      formularioRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [mostrarFormulario, produtoEditando]);
 
 
   // ==========================================
@@ -116,10 +116,10 @@ function Catalog() {
     setSucesso("");
     setMostrarFormulario(true);
   }
-  
 
 
-  
+
+
   async function carregarProdutos() {
     setCarregando(true);
     setErro("");
@@ -322,15 +322,15 @@ function Catalog() {
       await excluirProduto(produtoExcluindo.id);
 
       useEffect(() => {
-      if (!mostrarFormulario || !formularioRef.current) return;
+        if (!mostrarFormulario || !formularioRef.current) return;
 
-      requestAnimationFrame(() => {
-        formularioRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
+        requestAnimationFrame(() => {
+          formularioRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
         });
-      });
-    }, [mostrarFormulario, produtoEditando]);
+      }, [mostrarFormulario, produtoEditando]);
 
       setSucesso("Produto excluído com sucesso!");
 
@@ -356,8 +356,8 @@ function Catalog() {
     <div className="flex h-screen">
       <Sidebar />
 
-      <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
-        <div className="mx-auto max-w-7xl space-y-8">
+      <main className="min-w-0 flex-1 px-5 py-18 md:py-6 lg:px-8 overflow-y-auto">
+        <div className="max-auto max-w-8xl space-y-6 sm:space-y-8">
 
           <CatalogHeader
             onNovoProduto={abrirCadastro}
@@ -388,34 +388,34 @@ function Catalog() {
             </div>
           )}
 
-          
-         
-              {/* FORMULÁRIO DE CADASTRO OU EDIÇÃO */}
-              {mostrarFormulario && (
-                <div
-                  ref={formularioRef}
-                  className="scroll-mt-6"
-                >
-                  {produtoEditando ? (
-                    <ProductEditForm
-                      key={produtoEditando.id}
-                      produto={produtoEditando}
-                      categorias={categorias}
-                      onSalvar={handleSalvarProduto}
-                      onCancelar={handleCancelar}
-                      salvando={salvando}
-                    />
-                  ) : (
-                    <ProductForm
-                      key="novo"
-                      categorias={categorias}
-                      onSalvar={handleSalvarProduto}
-                      onCancelar={handleCancelar}
-                      salvando={salvando}
-                    />
-                  )}
-                </div>
+
+
+          {/* FORMULÁRIO DE CADASTRO OU EDIÇÃO */}
+          {mostrarFormulario && (
+            <div
+              ref={formularioRef}
+              className="scroll-mt-6"
+            >
+              {produtoEditando ? (
+                <ProductEditForm
+                  key={produtoEditando.id}
+                  produto={produtoEditando}
+                  categorias={categorias}
+                  onSalvar={handleSalvarProduto}
+                  onCancelar={handleCancelar}
+                  salvando={salvando}
+                />
+              ) : (
+                <ProductForm
+                  key="novo"
+                  categorias={categorias}
+                  onSalvar={handleSalvarProduto}
+                  onCancelar={handleCancelar}
+                  salvando={salvando}
+                />
               )}
+            </div>
+          )}
 
 
           {/* LISTA DE PRODUTOS */}
@@ -480,7 +480,7 @@ function Catalog() {
                 Carregando produtos...
               </p>
             ) : (
-             <ProductList
+              <ProductList
                 products={produtosFiltrados}
                 onEditar={abrirEdicao}
                 onExcluir={abrirExclusao}

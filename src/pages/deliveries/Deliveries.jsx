@@ -10,12 +10,12 @@ import {
     Truck,
     MapPin,
     TrendingUp,
-    Plus,
     Package,
     MapPinned,
     ArrowRight,
     Globe,
 } from "lucide-react";
+import DeliveryHeader from "../../components/deliveries/DeliveryHeader";
 
 const recursos = [
     {
@@ -38,43 +38,16 @@ const recursos = [
 export default function Deliveries() {
     const [modalidade, setModalidade] = useState("local");
 
-    function irParaRegioes() {
-        document.getElementById("entregas-regioes")?.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-        });
-    }
+
 
     return (
-        <div className="flex h-screen bg-white">
+        <div className="font-['Poppins'] flex h-screen bg-white">
             <Sidebar />
 
-            <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
-                <div className="mx-auto max-w-7xl space-y-7">
+            <main className="min-w-0 flex-1 px-5 py-18 md:py-6 lg:px-8 overflow-y-auto">
+                <div className="max-auto max-w-8xl space-y-6 sm:space-y-8">
 
-                    {/* CABEÇALHO */}
-                    <header className="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <h1 className="text-2xl font-extrabold text-[#A51E0D]">
-                                Entregas
-                            </h1>
-
-                            <p className="mt-1 text-sm text-gray-500">
-                                Gerencie suas entregas e opções de envio.
-                            </p>
-                        </div>
-
-                        {modalidade === "local" && (
-                            <button
-                                type="button"
-                                onClick={irParaRegioes}
-                                className="flex items-center gap-2 rounded-lg bg-[#A51E0D] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#861808]"
-                            >
-                                <Plus size={18} />
-                                Nova região
-                            </button>
-                        )}
-                    </header>
+                    <DeliveryHeader />
 
                     {/* SELETOR DE MODALIDADE */}
                     <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -82,17 +55,15 @@ export default function Deliveries() {
                         <button
                             type="button"
                             onClick={() => setModalidade("local")}
-                            className={`flex items-center gap-4 rounded-xl border-2 p-5 text-left transition ${
-                                modalidade === "local"
-                                    ? "border-[#A51E0D] bg-[#FFF5F2]"
-                                    : "border-gray-200 bg-white hover:border-[#E8B8AD]"
-                            }`}
+                            className={`flex items-center gap-4 rounded-xl border-2 p-5 text-left transition ${modalidade === "local"
+                                ? "border-[#A51E0D] bg-[#FFF5F2]"
+                                : "border-gray-200 bg-white hover:border-[#E8B8AD]"
+                                }`}
                         >
-                            <div className={`rounded-xl p-3 ${
-                                modalidade === "local"
-                                    ? "bg-[#A51E0D] text-white"
-                                    : "bg-orange-50 text-[#A51E0D]"
-                            }`}>
+                            <div className={`rounded-xl p-3 ${modalidade === "local"
+                                ? "bg-[#A51E0D] text-white"
+                                : "bg-orange-50 text-[#A51E0D]"
+                                }`}>
                                 <MapPin size={25} />
                             </div>
 
@@ -109,17 +80,15 @@ export default function Deliveries() {
                         <button
                             type="button"
                             onClick={() => setModalidade("nacional")}
-                            className={`flex items-center gap-4 rounded-xl border-2 p-5 text-left transition ${
-                                modalidade === "nacional"
-                                    ? "border-[#A51E0D] bg-[#FFF5F2]"
-                                    : "border-gray-200 bg-white hover:border-[#E8B8AD]"
-                            }`}
+                            className={`flex items-center gap-4 rounded-xl border-2 p-5 text-left transition ${modalidade === "nacional"
+                                ? "border-[#A51E0D] bg-[#FFF5F2]"
+                                : "border-gray-200 bg-white hover:border-[#E8B8AD]"
+                                }`}
                         >
-                            <div className={`rounded-xl p-3 ${
-                                modalidade === "nacional"
-                                    ? "bg-[#A51E0D] text-white"
-                                    : "bg-orange-50 text-[#A51E0D]"
-                            }`}>
+                            <div className={`rounded-xl p-3 ${modalidade === "nacional"
+                                ? "bg-[#A51E0D] text-white"
+                                : "bg-orange-50 text-[#A51E0D]"
+                                }`}>
                                 <Truck size={25} />
                             </div>
 
@@ -267,7 +236,7 @@ export default function Deliveries() {
                                 </div>
                             </div>
 
-                           {/* EMBALAGEM */}
+                            {/* EMBALAGEM */}
                             <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 
                                 <div className="flex items-center gap-3">

@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-
+import Logo from "../../../../assets/images/logo.png"
 import {
     Menu,
     X,
@@ -48,8 +48,12 @@ export default function Header() {
                     "
                 >
                     Cabide
-
-                    <svg
+                    <img src={Logo}
+                        alt=""
+                        className="w-auto h-8"
+                        width={24}
+                        height={34} />
+                    {/*  <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="24"
                         height="24"
@@ -64,7 +68,7 @@ export default function Header() {
 
                         <path d="M4 21a2 2 0 0 1-1.1-3.7L12 11l9.2 6.4A2 2 0 0 1 20 21Z" />
                     </svg>
-
+                  */}
                 </a>
 
 
@@ -76,17 +80,17 @@ export default function Header() {
                                 text-temp-1
                             ">
 
-                            <a href="#servicos" onClick={fecharMenu}>
-                Serviços
-              </a>
+                    <a href="#servicos" onClick={fecharMenu} className="font-semibold hover:bg-bege px-3 py-3 rounded-lg">
+                        Serviços
+                    </a>
 
-             <a href="#planos" onClick={fecharMenu}>
-                 Planos
-                </a>
+                    <a href="#planos" onClick={fecharMenu} className="font-semibold hover:bg-bege px-3 py-3 rounded-lg">
+                        Planos
+                    </a>
 
-                <a href="#contato" onClick={fecharMenu}>
-                    Sobre
-                </a>
+                    <a href="#contato" onClick={fecharMenu} className="font-semibold hover:bg-bege px-3 py-3 rounded-lg">
+                        Sobre
+                    </a>
 
                     <NavLink
                         to="/login"

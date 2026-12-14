@@ -7,30 +7,15 @@ import Shortcuts from "../../components/dashboard/Shortcuts";
 
 function Dashboard() {
   return (
-    <div className="
-            flex h-screen h-dvh
-            w-full overflow-hidden
-            bg-white
-        ">
+    <div className="flex min-h-screen  bg-white">
 
       {/* Sidebar */}
       <Sidebar />
 
       {/* Conteúdo principal */}
-      <main className="
-                min-w-0 min-h-0 flex-1
-                overflow-y-auto overflow-x-hidden
-                p-4 pt-16
-                sm:p-6 sm:pt-16
-                md:p-6 md:pt-6
-                lg:p-8
-            ">
+      <main className="min-w-0 flex-1 px-5 py-18 md:py-6 lg:px-8 overflow-y-auto">
 
-        <div className="
-                    mx-auto w-full max-w-7xl
-                    space-y-6
-                    sm:space-y-8
-                ">
+        <div className="max-auto max-w-8xl space-y-6  sm:space-y-8">
 
           {/* Cabeçalho */}
           <DashboardHeader />

@@ -3,16 +3,16 @@ import Sidebar from "../../components/sidebar/Sidebar";
 import OrdersHeader from "../../components/orders/OrdersHeader";
 
 import OrdersList from "../../components/orders/OrdersList";
+import OrderCards from "../../components/orders/OrdersCards";
 
 function Orders() {
     return (
         <div className="flex min-h-screen bg-white">
             <Sidebar />
 
-            <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
-                <div className="mx-auto max-w-7xl space-y-8">
+            <main className="min-w-0 flex-1 px-5 py-18 md:py-6 lg:px-8 overflow-y-auto">
+                <div className="max-auto max-w-8xl space-y-6 sm:space-y-8">
                     <OrdersHeader />
-            
                     <OrdersList />
                 </div>
             </main>

@@ -33,7 +33,7 @@ function FotoProduto({ src, alt }) {
     const imagem = obterUrlImagem(src);
 
     return (
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F8F1ED]">
+        <div className=" font-['Poppins']  flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F8F1ED]">
             {imagem && !erro ? (
                 <img
                     src={imagem}
@@ -58,7 +58,7 @@ function Carrinho({
     onRemover,
 }) {
     return (
-        <section className="overflow-hidden rounded-2xl border border-[#EEE5E1] bg-white shadow-sm">
+        <section className=" font-['Poppins']  overflow-hidden rounded-2xl border border-[#EEE5E1] bg-white shadow-sm">
 
             {/* CABEÇALHO */}
             <div className="flex items-center justify-between border-b border-[#F0E8E4] px-5 py-4">

@@ -3,13 +3,13 @@ import { Search, X } from "lucide-react";
 
 function BuscaProdutos({ termo, onChange }) {
     return (
-        <div className="rounded-2xl border border-[#EEE5E1] bg-white p-4">
-            <label
+        <div className=" font-['Poppins'] rounded-2xl border border-[#EEE5E1] bg-white p-4">
+            <h1
                 htmlFor="busca-pdv"
-                className="mb-3 block text-sm font-semibold text-[#542719]"
+                className="mb-3 block text-sm font-bold text-[#542719]"
             >
                 Buscar produtos
-            </label>
+            </h1>
 
             <div className="relative">
                 <Search

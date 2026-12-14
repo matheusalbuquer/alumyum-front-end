@@ -63,7 +63,7 @@ function ListaProdutos({ produtos, onAdicionar }) {
 
     if (!produtos?.length) {
         return (
-            <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-[#E5D5CD] bg-white p-8 text-center">
+            <div className=" font-['Poppins'] flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-[#E5D5CD] bg-white p-8 text-center">
                 <Package size={36} className="mb-3 text-[#C8A99B]" />
 
                 <h3 className="font-semibold text-[#542719]">
@@ -78,7 +78,7 @@ function ListaProdutos({ produtos, onAdicionar }) {
     }
 
     return (
-        <section className="space-y-4">
+        <section className=" font-['Poppins'] space-y-4">
             <div className="flex items-center justify-between">
                 <h2 className="font-['Poppins'] text-lg font-semibold text-[#542719]">
                     Produtos disponíveis

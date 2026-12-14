@@ -7,7 +7,7 @@ function Whatsapp() {
     return (
         <div className="flex min-h-screen bg-white">
             <Sidebar />
-            <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
+            <main className="min-w-0 flex-1 px-5 py-18 md:py-6 lg:px-8 overflow-y-auto">
                 <div>
                     <WhatsappHeader />
                 </div>

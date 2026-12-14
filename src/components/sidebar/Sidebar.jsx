@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import Logo from "../../assets/images/logo.png"
 
 import {
   Home,
@@ -47,7 +48,7 @@ function Sidebar() {
     { label: "IA", icon: Sparkles, path: "/ia" },
     { label: "Whatsapp", icon: QrCode, path: "/whatsapp" },
     {
-      label: "Personalizar vitrine",
+      label: "Vitrine",
       icon: Store,
       path: "/personalizacao/vitrine",
     },
@@ -68,7 +69,7 @@ function Sidebar() {
       <button
         onClick={() => setMenuMobile(true)}
         className="
-                    fixed left-4 top-4 z-[60]
+                    cursor-pointer fixed left-4 top-4 z-[60]
                     flex h-10 w-10 items-center justify-center
                     rounded-lg bg-white text-temp-1 shadow-md
                     hover:bg-bege
@@ -94,7 +95,7 @@ function Sidebar() {
       {/* Sidebar */}
       <aside
         className={`
-    fixed inset-y-0 left-0 z-50
+    font-['Poppins'] fixed inset-y-0 left-0 z-50
     ${colapsada ? "w-20 md:w-20" : "w-64 md:w-64"}
     ${menuMobile ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
     md:sticky md:top-0
@@ -125,7 +126,12 @@ function Sidebar() {
               Cabide
             </h1>
           )}
-
+          <img src={Logo}
+            alt=""
+            className="w-auto h-6"
+            width={24}
+            height={24} />
+          {/*
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="24"
@@ -141,7 +147,7 @@ function Sidebar() {
             <path d="M9 5a3 3 0 1 1 5.1 2.1l-1.5 1.5A2 2 0 0 0 12 10v1" />
             <path d="M4 21a2 2 0 0 1-1.1-3.7L12 11l9.2 6.4A2 2 0 0 1 20 21Z" />
           </svg>
-
+          */}
           {/* Fechar no mobile */}
           <button
             onClick={fecharMenuMobile}
@@ -162,13 +168,13 @@ function Sidebar() {
         <button
           onClick={alternarSidebar}
           className="
-                        absolute -right-3 top-24 z-50
+                         cursor-pointer absolute -right-3 top-24 z-50
                         hidden h-7 w-7
                         items-center justify-center
                         rounded-full border border-[#EBC4B8]
                         bg-white text-temp-1 shadow-md
                         transition-all duration-200
-                        hover:scale-110 hover:bg-bege
+                        hover:scale-110 hover:border-temp-1 hover:bg-bege
                         md:flex
                     "
           aria-label={colapsada ? "Expandir sidebar" : "Recolher sidebar"}

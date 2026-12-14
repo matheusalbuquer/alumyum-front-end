@@ -254,11 +254,10 @@ export default function HorarioFuncionamento() {
                                                 {dia.nome}
                                             </p>
 
-                                            <p className={`mt-1 text-xs font-medium ${
-                                                aberto
-                                                    ? "text-green-600"
-                                                    : "text-slate-400"
-                                            }`}>
+                                            <p className={`mt-1 text-xs font-medium ${aberto
+                                                ? "text-green-600"
+                                                : "text-slate-400"
+                                                }`}>
                                                 {aberto ? "Aberto" : "Fechado"}
                                             </p>
                                         </div>
@@ -268,18 +267,16 @@ export default function HorarioFuncionamento() {
                                             onClick={() => alternarDia(dia.id)}
                                             aria-label={aberto ? `Fechar ${dia.nome}` : `Abrir ${dia.nome}`}
                                             aria-pressed={aberto}
-                                            className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-                                                aberto
-                                                    ? "bg-[#B83225]"
-                                                    : "bg-slate-300"
-                                            }`}
+                                            className={`relative h-6 w-11 shrink-0 rounded-full transition ${aberto
+                                                ? "bg-[#B83225]"
+                                                : "bg-slate-300"
+                                                }`}
                                         >
                                             <span
-                                                className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-all ${
-                                                    aberto
-                                                        ? "left-6"
-                                                        : "left-1"
-                                                }`}
+                                                className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-all ${aberto
+                                                    ? "left-6"
+                                                    : "left-1"
+                                                    }`}
                                             />
                                         </button>
                                     </div>
@@ -380,7 +377,7 @@ export default function HorarioFuncionamento() {
                     type="button"
                     onClick={salvarHorarios}
                     disabled={salvando}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B83225] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#98291F] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-lg bg-bege px-6 py-3 text-sm font-semibold text-temp-1 shadow-sm transition hover:bg-temp-1 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {salvando ? (
                         <LoaderCircle size={18} className="animate-spin" />

@@ -14,6 +14,7 @@ import {
     listarProdutosPDV,
     criarVendaPDV,
 } from "../../services/pdvService";
+import Header from "../../components/pdv/Header";
 
 function PDV() {
     const [usuario, setUsuario] = useState(null);
@@ -232,7 +233,7 @@ function PDV() {
 
     if (carregando) {
         return (
-            <div className="flex h-screen bg-[#FFFCFA]">
+            <div className="font['Poppins'] flex h-screen bg-[#FFFCFA]">
                 <Sidebar />
                 <main className="flex flex-1 items-center justify-center">
                     <p className="text-sm text-[#9A8981]">
@@ -244,40 +245,15 @@ function PDV() {
     }
 
     return (
-        <div className="flex h-screen bg-[#FFFCFA]">
+        <div className="font['Poppins'] flex h-screen bg-[#FFFCFA]">
             <Sidebar />
 
-            <main className="min-w-0 flex-1 overflow-y-auto p-5 md:p-8">
-                <div className="mx-auto max-w-7xl space-y-6">
+            <main className="min-w-0 flex-1 px-5 py-18 md:py-6 lg:px-8 overflow-y-auto">
 
-                    
-            <header>
-                <p className="text-sm font-semibold tracking-wider text-[#E8301F]">
-                    OPERAÇÃO DE LOJA
-                </p>
+                <div className="max-auto max-w-8xl space-y-6  sm:space-y-8">
 
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="font-['Poppins'] text-2xl font-bold text-[#3B0A12]">
-                            Ponto de venda
-                        </h1>
+                    <Header />
 
-                        <p className="mt-1 text-sm text-[#8B7775]">
-                            Registre vendas e acompanhe os produtos da sua loja.
-                        </p>
-                    </div>
-
-                    <div className="rounded-xl border border-[#F0E4E1] bg-white px-4 py-2">
-                        <p className="text-xs text-[#8B7775]">
-                            Loja conectada
-                        </p>
-
-                        <p className="text-sm font-semibold text-[#3B0A12]">
-                            {usuario?.nome || "Minha loja"}
-                        </p>
-                    </div>
-                </div>
-            </header>
 
 
                     {erro && (

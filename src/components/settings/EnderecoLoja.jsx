@@ -210,11 +210,10 @@ function EnderecoLoja() {
 
             {/* Feedback */}
             {mensagem && (
-                <div className={`flex items-center gap-2 rounded-xl p-4 text-sm ${
-                    mensagem.includes("sucesso")
-                        ? "bg-green-50 text-green-700"
-                        : "bg-red-50 text-red-700"
-                }`}>
+                <div className={`flex items-center gap-2 rounded-xl p-4 text-sm ${mensagem.includes("sucesso")
+                    ? "bg-green-50 text-green-700"
+                    : "bg-red-50 text-red-700"
+                    }`}>
                     {mensagem.includes("sucesso") && (
                         <CheckCircle2 size={18} />
                     )}
@@ -227,7 +226,7 @@ function EnderecoLoja() {
                 <button
                     type="submit"
                     disabled={salvando}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-[#B83225] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#98291F] disabled:opacity-60"
+                    className="cursor-pointer flex items-center justify-center gap-2 rounded-lg bg-bege px-6 py-3 text-sm font-semibold text-temp-1 transition hover:bg-temp-1 hover:text-white disabled:opacity-60"
                 >
                     {salvando ? (
                         <Loader2 className="animate-spin" size={18} />

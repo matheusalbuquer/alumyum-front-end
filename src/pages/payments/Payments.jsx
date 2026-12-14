@@ -10,8 +10,10 @@ import {
 import { api } from "../../services/api";
 
 import Sidebar from "../../components/sidebar/Sidebar";
+import PaymentHeader from "../../components/payments/PaymentHeader";
 import PixCard from "../../components/payments/PixCard";
 import PaymentMethodCard from "../../components/payments/PaymentMethodCard";
+
 
 const configuracaoInicial = {
     pixAtivo: false,
@@ -69,17 +71,17 @@ function Payments() {
             setSucesso(false);
 
             const payload = {
-                    ...config,
-                    tipoChavePix: config.pixAtivo
-                        ? (config.tipoChavePix || "CPF")
-                        : null,
-                    chavePix: config.pixAtivo
-                        ? config.chavePix?.trim()
-                        : null,
-                    titularPix: config.pixAtivo
-                        ? config.titularPix?.trim()
-                        : null,
-                };
+                ...config,
+                tipoChavePix: config.pixAtivo
+                    ? (config.tipoChavePix || "CPF")
+                    : null,
+                chavePix: config.pixAtivo
+                    ? config.chavePix?.trim()
+                    : null,
+                titularPix: config.pixAtivo
+                    ? config.titularPix?.trim()
+                    : null,
+            };
 
             const response = await api("/api/pagamentos/configuracao", {
                 method: "PUT",
@@ -118,26 +120,18 @@ function Payments() {
     }
 
     return (
-        <div className="flex min-h-screen w-full bg-white">
+        <div className="flex min-h-screen w-full h-dvh overflow-hidden bg-white">
 
             {/* Sidebar principal */}
             <Sidebar />
 
             {/* Conteúdo da página */}
-            <main className="min-w-0 flex-1 bg-white px-5 py-6 sm:px-7 lg:px-8">
+            <main className="min-w-0 flex-1 px-5 py-18 md:py-6 lg:px-8 overflow-y-auto">
 
-                <div className="w-full max-w-6xl">
+                <div className="max-auto max-w-8xl space-y-6 sm:space-y-8">
 
                     {/* Cabeçalho */}
-                    <div className="mb-8">
-                        <h1 className="text-xl font-bold tracking-tight text-[#A83216]">
-                            Pagamentos
-                        </h1>
-
-                        <p className="mt-1 text-xs text-[#96877F]">
-                            Configure como sua loja recebe os pagamentos.
-                        </p>
-                    </div>
+                    <PaymentHeader />
 
                     {carregando ? (
                         <div className="flex min-h-[300px] items-center justify-center">

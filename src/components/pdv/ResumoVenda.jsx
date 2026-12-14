@@ -20,7 +20,7 @@ function ResumoVenda({
         Number(desconto) < 0 || Number(desconto) > subtotal;
 
     return (
-        <section className="space-y-4 rounded-2xl border border-[#EEE5E1] bg-white p-4">
+        <section className=" font-['Poppins']  space-y-4 rounded-2xl border border-[#EEE5E1] bg-white p-4">
             <div className="flex items-center gap-2">
                 <Receipt size={19} className="text-[#A83212]" />
 

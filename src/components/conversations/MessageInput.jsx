@@ -1,35 +1,42 @@
-
 import { useState, useRef } from "react";
 import {
   Paperclip,
   Smile,
   Send,
   Mic,
-  X
+  X,
+  Headset,
 } from "lucide-react";
 
 import { api } from "../../services/api";
 
-function MessageInput({ conversaId }) {
+function MessageInput({ conversaId, modoAtendimento = "BOT" }) {
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
 
   const inputRef = useRef(null);
 
+  const atendimentoHumano = modoAtendimento === "HUMANO";
+
   async function enviarMensagem(e) {
     e?.preventDefault();
 
     const conteudo = texto.trim();
 
-    if (!conteudo || !conversaId || enviando) return;
+    if (
+      !conteudo ||
+      !conversaId ||
+      enviando ||
+      !atendimentoHumano
+    ) return;
 
     try {
       setEnviando(true);
       setError("");
 
       const response = await api(
-        `/mensagens/conversa/${conversaId}`,
+        `/mensagens/conversa/${conversaId}/enviar`,
         {
           method: "POST",
           body: JSON.stringify({ conteudo }),
@@ -37,7 +44,10 @@ function MessageInput({ conversaId }) {
       );
 
       if (!response.ok) {
-        throw new Error("Não foi possível enviar a mensagem.");
+        const mensagemErro = await response.text();
+        throw new Error(
+          mensagemErro || "Não foi possível enviar a mensagem."
+        );
       }
 
       setTexto("");
@@ -48,7 +58,9 @@ function MessageInput({ conversaId }) {
 
     } catch (err) {
       console.error("Erro ao enviar mensagem:", err);
-      setError("Não foi possível enviar. Verifique o backend.");
+      setError(
+        err.message || "Não foi possível enviar a mensagem."
+      );
     } finally {
       setEnviando(false);
       inputRef.current?.focus();
@@ -62,42 +74,44 @@ function MessageInput({ conversaId }) {
     }
   }
 
+  const campoDesabilitado =
+    !conversaId || enviando || !atendimentoHumano;
+
   return (
     <div className="shrink-0 border-t border-[#e9edef] bg-[#f0f2f5] px-3 py-3 sm:px-5">
 
       <form onSubmit={enviarMensagem}>
         <div className="mx-auto flex max-w-5xl items-end gap-2">
 
-          {/* Anexos */}
           <button
             type="button"
             title="Anexar arquivo"
-            disabled={!conversaId || enviando}
+            disabled={campoDesabilitado}
             className="mb-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#54656f] transition hover:bg-[#e4e6e8] disabled:opacity-40"
           >
             <Paperclip size={22} />
           </button>
 
-          {/* Emoji */}
           <button
             type="button"
             title="Emojis"
-            disabled={!conversaId || enviando}
+            disabled={campoDesabilitado}
             className="mb-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#54656f] transition hover:bg-[#e4e6e8] disabled:opacity-40"
           >
             <Smile size={23} />
           </button>
 
-          {/* Campo de mensagem */}
           <div className="flex min-h-[46px] min-w-0 flex-1 items-center rounded-xl bg-white px-4 py-2 shadow-sm">
 
             <textarea
               ref={inputRef}
               rows={1}
               placeholder={
-                conversaId
-                  ? "Digite uma mensagem"
-                  : "Selecione uma conversa..."
+                !conversaId
+                  ? "Selecione uma conversa..."
+                  : !atendimentoHumano
+                    ? "Assuma o atendimento para enviar mensagens..."
+                    : "Digite uma mensagem"
               }
               value={texto}
               onChange={(e) => {
@@ -105,7 +119,7 @@ function MessageInput({ conversaId }) {
                 setError("");
               }}
               onKeyDown={handleKeyDown}
-              disabled={!conversaId || enviando}
+              disabled={campoDesabilitado}
               className="
                 max-h-32 min-h-[26px] w-full resize-none
                 bg-transparent py-1
@@ -122,17 +136,16 @@ function MessageInput({ conversaId }) {
             />
           </div>
 
-          {/* Enviar / Microfone */}
           {texto.trim() ? (
             <button
               type="submit"
-              disabled={!conversaId || enviando}
+              disabled={campoDesabilitado}
               title="Enviar mensagem"
               className="
                 mb-1 flex h-11 w-11 shrink-0 items-center
                 justify-center rounded-full
-                bg-[#25d366] text-white
-                transition hover:bg-[#20bd5a]
+                bg-[#E8301F] text-white
+                transition hover:bg-[#c92719]
                 disabled:cursor-not-allowed disabled:opacity-50
               "
             >
@@ -146,12 +159,12 @@ function MessageInput({ conversaId }) {
             <button
               type="button"
               title="Mensagem de voz"
-              disabled={!conversaId}
+              disabled={campoDesabilitado}
               className="
                 mb-1 flex h-11 w-11 shrink-0 items-center
                 justify-center rounded-full
-                bg-[#25d366] text-white
-                transition hover:bg-[#20bd5a]
+                bg-[#E8301F] text-white
+                transition hover:bg-[#c92719]
                 disabled:opacity-40
               "
             >
@@ -168,9 +181,18 @@ function MessageInput({ conversaId }) {
           </div>
         )}
 
-        <p className="mt-1 hidden text-center text-[10px] text-[#8696a0] sm:block">
-          Enter para enviar · Shift + Enter para pular linha
-        </p>
+        <div className="mt-1 flex items-center justify-center gap-1 text-[10px] text-[#8696a0]">
+          {atendimentoHumano ? (
+            <>
+              <Headset size={11} />
+              Atendimento humano ativo · Enter para enviar
+            </>
+          ) : (
+            <>
+              <span>IA está atendendo · Assuma a conversa para enviar mensagens</span>
+            </>
+          )}
+        </div>
 
       </form>
     </div>

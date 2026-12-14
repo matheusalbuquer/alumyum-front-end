@@ -219,12 +219,23 @@ function MessageList({ conversaId }) {
 
         carregarMensagens();
 
-        const intervalo = setInterval(carregarMensagens, 3000);
+  const intervalo = setInterval(carregarMensagens, 3000);
 
-        return () => {
-            ativo = false;
-            clearInterval(intervalo);
-        };
+  window.addEventListener(
+      "mensagens-atualizadas",
+      carregarMensagens
+  );
+
+  return () => {
+      ativo = false;
+      clearInterval(intervalo);
+
+      window.removeEventListener(
+          "mensagens-atualizadas",
+          carregarMensagens
+      );
+  };
+
     }, [conversaId]);
 
     if (!conversaId) {

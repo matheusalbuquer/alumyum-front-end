@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+
+import { useRef, useState, useEffect } from "react";
 import { ImagePlus, Upload, X } from "lucide-react";
 
 export default function UploadLogo({
@@ -9,13 +10,28 @@ export default function UploadLogo({
     const inputRef = useRef(null);
     const [preview, setPreview] = useState(null);
 
+    useEffect(() => {
+        return () => {
+            if (preview) {
+                URL.revokeObjectURL(preview);
+            }
+        };
+    }, [preview]);
+
     function selecionarImagem(event) {
-        const arquivo = event.target.files[0];
+        const arquivo = event.target.files?.[0];
 
         if (!arquivo) return;
 
-        if (!arquivo.type.startsWith("image/")) {
-            alert("Selecione um arquivo de imagem.");
+        if (!["image/png", "image/jpeg", "image/webp"].includes(arquivo.type)) {
+            alert("Selecione uma imagem PNG, JPG ou WebP.");
+            event.target.value = "";
+            return;
+        }
+
+        if (arquivo.size > 5 * 1024 * 1024) {
+            alert("A imagem deve ter no máximo 5 MB.");
+            event.target.value = "";
             return;
         }
 
@@ -25,7 +41,8 @@ export default function UploadLogo({
 
         setPersonalizacao(prev => ({
             ...prev,
-            logoArquivo: arquivo
+            logoArquivo: arquivo,
+            logoPreview: imagemUrl
         }));
     }
 
@@ -34,7 +51,9 @@ export default function UploadLogo({
 
         setPersonalizacao(prev => ({
             ...prev,
-            logoArquivo: null
+            logoArquivo: null,
+            logoPreview: null,
+            logoUrl: ""
         }));
 
         if (inputRef.current) {
@@ -42,11 +61,13 @@ export default function UploadLogo({
         }
     }
 
+    const imagemAtual = preview || personalizacao.logoPreview || personalizacao.logoUrl;
+
     return (
-        <section className="rounded-2xl border border-[#EEE5E1] bg-white p-6">
+        <section className="rounded-2xl border border-[#F0E4E1] bg-white p-6">
 
             <div className="mb-5">
-                <h2 className="font-semibold text-[#321D15]">
+                <h2 className="font-semibold text-[#3B0A12]">
                     Logo da loja
                 </h2>
 
@@ -57,23 +78,31 @@ export default function UploadLogo({
 
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
 
-                <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#D8C7BD] bg-[#FAF9F7]">
+                <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#F3B9AF] bg-[#FFF8F6]">
 
-                    {preview || personalizacao.logoUrl ? (
+                    {imagemAtual ? (
                         <img
-                            src={preview || personalizacao.logoUrl}
+                            src={imagemAtual}
                             alt="Logo da loja"
                             className="h-full w-full object-contain p-2"
                         />
                     ) : (
-                        <ImagePlus size={32} className="text-[#873713]" />
+                        <div className="flex flex-col items-center gap-2">
+                            <ImagePlus
+                                size={30}
+                                className="text-[#E8301F]"
+                            />
+                            <span className="text-[10px] font-medium text-gray-400">
+                                Sua logo
+                            </span>
+                        </div>
                     )}
 
                 </div>
 
                 <div className="flex-1">
 
-                    <p className="text-sm font-medium text-[#321D15]">
+                    <p className="text-sm font-semibold text-[#3B0A12]">
                         Sua marca
                     </p>
 
@@ -81,22 +110,26 @@ export default function UploadLogo({
                         PNG, JPG ou WebP. Recomendado: imagem quadrada.
                     </p>
 
+                    <p className="mt-1 text-xs text-gray-400">
+                        Tamanho máximo: 5 MB.
+                    </p>
+
                     <div className="mt-4 flex flex-wrap gap-2">
 
                         <button
                             type="button"
-                            onClick={() => inputRef.current.click()}
-                            className="flex items-center gap-2 rounded-lg bg-[#873713] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#6F2C0F]"
+                            onClick={() => inputRef.current?.click()}
+                            className="flex items-center gap-2 rounded-lg bg-[#E8301F] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#C92719] active:scale-[0.98]"
                         >
                             <Upload size={16} />
                             Selecionar imagem
                         </button>
 
-                        {preview && (
+                        {imagemAtual && (
                             <button
                                 type="button"
                                 onClick={removerImagem}
-                                className="flex items-center gap-2 rounded-lg border border-[#EEE5E1] px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50"
+                                className="flex items-center gap-2 rounded-lg border border-[#F0E4E1] px-3 py-2.5 text-sm font-medium text-[#3B0A12] transition hover:border-[#E8301F] hover:bg-[#FFF0ED]"
                             >
                                 <X size={16} />
                                 Remover

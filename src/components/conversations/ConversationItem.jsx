@@ -1,4 +1,6 @@
 
+import { Bot, Headset } from "lucide-react";
+
 function ConversationItem({
   name,
   message,
@@ -6,6 +8,7 @@ function ConversationItem({
   unread,
   onClick,
   selected,
+  modoAtendimento = "BOT",
 }) {
   const nomeContato = String(name ?? "Cliente");
 
@@ -13,6 +16,8 @@ function ConversationItem({
     .trim()
     .charAt(0)
     .toUpperCase();
+
+  const atendimentoHumano = modoAtendimento === "HUMANO";
 
   return (
     <button
@@ -22,9 +27,10 @@ function ConversationItem({
         group relative flex w-full items-center gap-3
         px-3 py-3 text-left
         transition-colors duration-150
-        ${selected
-          ? "bg-[#f0f2f5]"
-          : "bg-white hover:bg-[#f5f6f6]"
+        ${
+          selected
+            ? "bg-[#f0f2f5]"
+            : "bg-white hover:bg-[#f5f6f6]"
         }
       `}
     >
@@ -32,7 +38,6 @@ function ConversationItem({
       <div className="relative flex h-[49px] w-[49px] shrink-0 items-center justify-center rounded-full bg-[#dfe5e7] text-lg font-medium text-[#54656f]">
         {iniciais}
 
-        {/* Indicador visual */}
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#25d366]" />
         )}
@@ -63,6 +68,21 @@ function ConversationItem({
           {unread > 0 && (
             <span className="flex h-[20px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#25d366] px-1.5 text-[11px] font-semibold text-white">
               {unread}
+            </span>
+          )}
+        </div>
+
+        {/* Modo de atendimento */}
+        <div className="mt-1.5 flex items-center">
+          {atendimentoHumano ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#fff0ed] px-2 py-0.5 text-[10px] font-semibold text-[#E8301F]">
+              <Headset size={11} />
+              Atendimento humano
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#e7fce9] px-2 py-0.5 text-[10px] font-semibold text-[#167c45]">
+              <Bot size={11} />
+              IA atendendo
             </span>
           )}
         </div>

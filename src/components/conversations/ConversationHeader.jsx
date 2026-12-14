@@ -1,13 +1,19 @@
-
 import {
   Search,
   Phone,
   MoreVertical,
-  MessageCircle,
-  UserRound
+  UserRound,
+  Bot,
+  Headset,
+  LoaderCircle,
 } from "lucide-react";
 
-function ConversationHeader({ conversation }) {
+function ConversationHeader({
+  conversation,
+  modoAtendimento = "BOT",
+  alterandoModo = false,
+  onAlterarModo,
+}) {
   if (!conversation) {
     return (
       <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-[#e9edef] bg-[#f0f2f5] px-5">
@@ -28,30 +34,25 @@ function ConversationHeader({ conversation }) {
     );
   }
 
-  // Remove o identificador técnico do WhatsApp apenas na exibição
   const identificador = String(
     conversation.identificadorCliente ?? ""
   ).split("@")[0];
 
   const nome =
-    conversation.nomeCliente ||
-    identificador ||
-    "Cliente";
+    conversation.nomeCliente || identificador || "Cliente";
 
   const inicial = String(nome).charAt(0).toUpperCase();
+
+  const atendimentoHumano = modoAtendimento === "HUMANO";
 
   return (
     <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-[#e9edef] bg-[#f0f2f5] px-4 sm:px-5">
 
-      {/* Informações do contato */}
       <div className="flex min-w-0 items-center gap-3">
-
-        {/* Avatar */}
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#dfe5e7] text-lg font-medium text-[#54656f]">
           {inicial}
         </div>
 
-        {/* Nome e telefone */}
         <div className="min-w-0">
           <h2 className="truncate text-[15px] font-medium text-[#111b21]">
             {nome}
@@ -61,16 +62,46 @@ function ConversationHeader({ conversation }) {
             {identificador || "Contato"}
           </p>
         </div>
-
       </div>
 
-      {/* Ações */}
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
 
-        <span className="hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-[#54656f] sm:flex">
-          <MessageCircle size={14} />
-          WhatsApp
-        </span>
+        <button
+          type="button"
+          onClick={onAlterarModo}
+          disabled={alterandoModo}
+          title={
+            atendimentoHumano
+              ? "Devolver atendimento para IA"
+              : "Assumir atendimento humano"
+          }
+          className={`
+            flex h-9 items-center gap-2 rounded-full px-3
+            text-xs font-semibold transition
+            disabled:cursor-not-allowed disabled:opacity-60
+            ${
+              atendimentoHumano
+                ? "bg-[#fff0ed] text-[#E8301F] hover:bg-[#ffe1db]"
+                : "bg-white text-[#54656f] hover:bg-[#e4e6e8]"
+            }
+          `}
+        >
+          {alterandoModo ? (
+            <LoaderCircle size={15} className="animate-spin" />
+          ) : atendimentoHumano ? (
+            <Bot size={15} />
+          ) : (
+            <Headset size={15} />
+          )}
+
+          <span className="hidden sm:inline">
+            {alterandoModo
+              ? "Alterando..."
+              : atendimentoHumano
+                ? "Devolver para IA"
+                : "Assumir atendimento"}
+          </span>
+        </button>
 
         <button
           type="button"

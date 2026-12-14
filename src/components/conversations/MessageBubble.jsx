@@ -1,6 +1,16 @@
+import { UserRound, Bot } from "lucide-react";
+
 
 function MessageBubble({ message }) {
-    const isAgent = message.sender === "agent";
+   const isAgent = message.sender === "agent";
+  const isAdmin = message.remetente === "ADMIN";
+  const isBot = message.remetente === "BOT";
+
+  const origemMensagem = isAdmin
+      ? "Atendimento humano"
+      : isBot
+          ? "Assistente virtual"
+          : null;
     const backendUrl = "http://localhost:8080";
 
     function resolverImagem(imagem) {
@@ -79,6 +89,26 @@ function MessageBubble({ message }) {
                     }
                 `}
             >
+              {/* Identificação de quem enviou */}
+              {origemMensagem && (
+                  <div className="mb-1 flex items-center gap-1">
+                      {isAdmin ? (
+                          <UserRound size={11} className="text-[#E8301F]" />
+                      ) : (
+                          <Bot size={11} className="text-[#667781]" />
+                      )}
+
+                      <span
+                          className={`text-[10px] font-semibold ${
+                              isAdmin
+                                  ? "text-[#E8301F]"
+                                  : "text-[#667781]"
+                          }`}
+                      >
+                          {origemMensagem}
+                      </span>
+                  </div>
+              )}
                 {/* Texto da mensagem */}
                 {message.text && (
                     <p className="whitespace-pre-wrap break-words text-[14px] leading-[20px]">
@@ -236,3 +266,5 @@ function MessageBubble({ message }) {
 }
 
 export default MessageBubble;
+
+

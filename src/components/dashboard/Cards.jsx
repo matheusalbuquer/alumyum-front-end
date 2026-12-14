@@ -1,60 +1,87 @@
+
 import {
-    ShoppingCart,
     DollarSign,
-    Users,
-    Package,
     TrendingUp,
+    Wallet,
+    Receipt,
+    ShoppingBag,
+    TrendingDown,
 } from "lucide-react";
 
 const indicadores = [
     {
-        titulo: "Total de Pedidos",
-        valor: "12.540",
-        variacao: "+12%",
-        Icone: ShoppingCart,
-        tema: "orange",
+        titulo: "Faturamento",
+        valor: "R$ 12.540",
+        valorCor: "text-emerald-700",
+        variacao: {
+
+            percentual: "+12% vs período anterior",
+            cor: "text-marrom-1",
+        },
+        Icone: Wallet,
+        tema: "green",
     },
     {
-        titulo: "Total de Vendas",
-        valor: "R$ 89.750,00",
-        variacao: "+18%",
-        Icone: DollarSign,
-        tema: "yellow",
-    },
-    {
-        titulo: "Clientes Ativos",
-        valor: "8.320",
-        variacao: "+10%",
-        Icone: Users,
+        titulo: "Despesas",
+        valor: "R$ 8.320",
+        valorCor: "text-temp-1",
+        variacao: {
+
+            percentual: "+10% vs período anterior",
+            cor: "text-marrom-1",
+        },
+        Icone: Receipt,
         tema: "pink",
     },
     {
-        titulo: "Produtos Ativos",
-        valor: "248",
-        variacao: "+5%",
-        Icone: Package,
+        titulo: "Lucro Líquido",
+        valor: "R$ 2.248",
+        valorCor: "text-[#A95A16]",
+        variacao: {
+
+            percentual: "+5% vs período anterior",
+            cor: "text-marrom-1",
+        },
+        Icone: TrendingUp,
         tema: "sand",
+    },
+    {
+        titulo: "Ticket Médio",
+        valor: "R$ 89.750,00",
+        valorCor: "text-[#C47A08]",
+        variacao: {
+
+            percentual: "+18% vs período anterior",
+            cor: "text-marrom-1",
+        },
+        Icone: ShoppingBag,
+        tema: "yellow",
     },
 ];
 
 const temas = {
+    green: {
+        card: "bg-white",
+        icon: "bg-emerald-50 text-emerald-700",
+        line: "oklch(50.8% 0.118 165.612)",
+    },
     orange: {
-        card: "bg-gradient-to-br from-[#FFF3ED] to-[#FFFDFC]",
+        card: "bg-white",
         icon: "bg-[#FFE0D1] text-[#C63A0B]",
         line: "#E85B12",
     },
     yellow: {
-        card: "bg-gradient-to-br from-[#FFF8EA] to-[#FFFDFC]",
+        card: "bg-white",
         icon: "bg-[#FFE9C5] text-[#C47A08]",
         line: "#E99A13",
     },
     pink: {
-        card: "bg-gradient-to-br from-[#FFF0F0] to-[#FFFDFC]",
-        icon: "bg-[#FFDCDC] text-[#D94B45]",
+        card: "bg-white",
+        icon: "bg-[#FFDCDC] text-temp-1",
         line: "#EF625C",
     },
     sand: {
-        card: "bg-gradient-to-br from-[#FBF3EA] to-[#FFFDFC]",
+        card: "bg-white",
         icon: "bg-[#FFE2C2] text-[#A95A16]",
         line: "#B96A27",
     },
@@ -72,6 +99,7 @@ function MiniTendencia({ color }) {
                 fill={color}
                 opacity="0.12"
             />
+
             <path
                 d="M2 39 C16 35 18 25 30 29 S45 14 57 20 S73 7 85 14 S103 2 118 4"
                 fill="none"
@@ -85,35 +113,107 @@ function MiniTendencia({ color }) {
 
 export default function Cards() {
     return (
-        <section className="font-['Poppins'] grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+        <section className="
+            font-['Poppins']
+            grid grid-cols-2 gap-4
+            sm:grid-cols-2 md:grid-cols-4
+            2xl:grid-cols-4
+        ">
 
-            {indicadores.map(({ titulo, valor, variacao, Icone, tema }) => {
+            {indicadores.map(({
+                titulo,
+                valor,
+                valorCor,
+                variacao,
+                Icone,
+                tema
+            }) => {
+
                 const estilo = temas[tema];
+                const IconeVariacao = variacao.Icone;
 
                 return (
                     <article
                         key={titulo}
-                        className={`cursor-pointer relative flex min-h-[138px] items-center gap-4 overflow-hidden rounded-2xl border border-[#F2E4DE] p-4 ${estilo.card}`}
+                        className={`
+        group relative overflow-hidden
+        rounded-2xl border border-bege  p-5
+        transition-all duration-300
+        hover:-translate-y-1 hover:shadow-lg
+        ${estilo.card}
+    `}
                     >
-                        <div className={`z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-full shadow-sm ${estilo.icon}`}>
-                            <Icone size={31} strokeWidth={2.2} />
+                        {/* Detalhe decorativo */}
+                        <div className="
+        absolute -right-8 -top-8
+        h-28 w-28 rounded-full
+        bg-[#F8F0EB]/60
+        transition-transform duration-300
+        group-hover:scale-150
+    " />
+
+                        <div className="relative flex items-center justify-between">
+
+                            {/* Informações */}
+                            <div className="space-y-2 min-w-0">
+
+                                {/* Título */}
+                                <p className="text-sm font-medium text-[#8C756B]">
+                                    {titulo}
+                                </p>
+
+                                {/* Valor financeiro */}
+                                <h2 className={`
+               sm:text-xl md:text-2xl font-bold
+                tracking-tight
+                ${valorCor}
+            `}>
+                                    {valor}
+                                </h2>
+                            </div>
+
+                            {/* Ícone principal */}
+                            <div className={`
+            flex h-12 w-12 shrink-0
+            items-center justify-center
+            rounded-xl shadow-sm
+            ${estilo.icon}
+        `}>
+                                <Icone size={24} strokeWidth={1.8} />
+                            </div>
                         </div>
 
-                        <div className="z-10 min-w-0">
-                            <p className="text-2xl font-bold tracking-tight text-[#211B1B]">
-                                {valor}
+                        {/* Descrição e variação */}
+                        <div className="
+        relative mt-5 flex items-center
+        gap-2 border-t border-[#F1EAE6] pt-3
+    ">
+
+                            {/* Ícone da variação */}
+                            <span className={`
+            flex h-6 w-6 shrink-0
+            items-center justify-center
+            rounded-full
+            ${variacao.cor}
+        `}>
+                                <TrendingUp size={13} />
+                            </span>
+
+                            {/* Porcentagem */}
+                            <p className={`
+            text-xs font-medium
+            ${variacao.cor}
+        `}>
+                                {variacao.percentual}
                             </p>
 
-                            <p className="text-sm text-[#51464A]">
-                                {titulo}
-                            </p>
-
-                            <p className="flex items-center gap-1 mt-2 text-sm font-semibold text-emerald-600">
-                                <TrendingUp size={15} /> {variacao}
-                            </p>
                         </div>
 
-                        <MiniTendencia color={estilo.line} />
+                        {/* Gráfico de tendência */}
+                        <div className="absolute bottom-3 right-3 opacity-40">
+                            <MiniTendencia color={estilo.line} />
+                        </div>
+
                     </article>
                 );
             })}

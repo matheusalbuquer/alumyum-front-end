@@ -5,7 +5,9 @@ import {
   MessageSquarePlus,
   MoreVertical,
   Filter,
-  User
+  User,
+  Bot,
+  Headset,
 } from "lucide-react";
 
 import ConversationItem from "./ConversationItem";
@@ -17,6 +19,7 @@ function ConversationList({
 }) {
   const [conversations, setConversations] = useState([]);
   const [pesquisa, setPesquisa] = useState("");
+  const [filtro, setFiltro] = useState("TODAS");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -27,12 +30,33 @@ function ConversationList({
       try {
         const data = await listarConversas();
 
-        if (ativo) {
-          setConversations(
-            Array.isArray(data) ? data : data.content ?? []
+        if (!ativo) return;
+
+        const lista = Array.isArray(data)
+          ? data
+          : data?.content ?? [];
+
+        setConversations(lista);
+
+        // Atualiza os dados da conversa selecionada sem perder a seleção.
+        if (conversaSelecionada?.id) {
+          const atualizada = lista.find(
+            (item) => item.id === conversaSelecionada.id
           );
-          setError("");
+
+        if (
+          atualizada &&
+          (
+              atualizada.modoAtendimento !== conversaSelecionada.modoAtendimento ||
+              atualizada.status !== conversaSelecionada.status ||
+              atualizada.nomeCliente !== conversaSelecionada.nomeCliente
+          )
+      ) {
+          onSelecionarConversa?.(atualizada);
+      }
         }
+
+        setError("");
       } catch (err) {
         console.error("Erro ao carregar conversas:", err);
 
@@ -40,9 +64,7 @@ function ConversationList({
           setError("Não foi possível carregar as conversas.");
         }
       } finally {
-        if (ativo) {
-          setLoading(false);
-        }
+        if (ativo) setLoading(false);
       }
     }
 
@@ -54,18 +76,36 @@ function ConversationList({
       ativo = false;
       clearInterval(intervalo);
     };
-  }, []);
+  }, [conversaSelecionada?.id]);
 
-  const conversasFiltradas = conversations.filter((conversation) =>
-    String(conversation.identificadorCliente ?? "")
+  const conversasFiltradas = conversations.filter((conversation) => {
+    const identificador = String(
+      conversation.identificadorCliente ?? ""
+    );
+
+    const correspondePesquisa = identificador
       .toLowerCase()
-      .includes(pesquisa.toLowerCase())
-  );
+      .includes(pesquisa.toLowerCase());
+
+    const modo = conversation.modoAtendimento || "BOT";
+
+    const correspondeFiltro =
+      filtro === "TODAS" ||
+      (filtro === "BOT" && modo === "BOT") ||
+      (filtro === "HUMANO" && modo === "HUMANO");
+
+    return correspondePesquisa && correspondeFiltro;
+  });
+
+  const quantidadeHumano = conversations.filter(
+    (item) => item.modoAtendimento === "HUMANO"
+  ).length;
+
+  const quantidadeBot = conversations.length - quantidadeHumano;
 
   return (
     <div className="flex h-full flex-col bg-white">
 
-      {/* Cabeçalho */}
       <header className="flex items-center justify-between px-5 pt-5 pb-4">
         <div>
           <h1 className="text-[21px] font-semibold tracking-tight text-[#111b21]">
@@ -96,15 +136,13 @@ function ConversationList({
         </div>
       </header>
 
-      {/* Pesquisa */}
       <div className="px-3 pb-3">
         <div className="flex h-10 items-center gap-3 rounded-lg bg-[#f0f2f5] px-3 transition focus-within:bg-white focus-within:ring-1 focus-within:ring-[#b8c4ca]">
-
           <Search size={17} className="shrink-0 text-[#667781]" />
 
           <input
             type="text"
-            placeholder="Pesquisar ou começar uma conversa"
+            placeholder="Pesquisar conversas"
             value={pesquisa}
             onChange={(e) => setPesquisa(e.target.value)}
             className="w-full bg-transparent text-[13px] text-[#111b21] outline-none placeholder:text-[#667781]"
@@ -122,21 +160,46 @@ function ConversationList({
         </div>
       </div>
 
-      {/* Filtros */}
+      {/* Filtros de atendimento */}
       <div className="flex items-center gap-2 overflow-x-auto px-3 pb-3">
-        <button className="rounded-full bg-[#e7fce9] px-3 py-1.5 text-xs font-medium text-[#167c45]">
-          Todas
-        </button>
 
-        <button className="rounded-full bg-[#f0f2f5] px-3 py-1.5 text-xs text-[#54656f] hover:bg-[#e4e6e8]">
-          Não lidas
-        </button>
-
-        <button className="rounded-full bg-[#f0f2f5] px-3 py-1.5 text-xs text-[#54656f] hover:bg-[#e4e6e8]">
-          Favoritas
+        <button
+          onClick={() => setFiltro("TODAS")}
+          className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+            filtro === "TODAS"
+              ? "bg-[#fff0ed] text-[#E8301F]"
+              : "bg-[#f0f2f5] text-[#54656f] hover:bg-[#e4e6e8]"
+          }`}
+        >
+          Todas ({conversations.length})
         </button>
 
         <button
+          onClick={() => setFiltro("BOT")}
+          className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+            filtro === "BOT"
+              ? "bg-[#e7fce9] text-[#167c45]"
+              : "bg-[#f0f2f5] text-[#54656f] hover:bg-[#e4e6e8]"
+          }`}
+        >
+          <Bot size={13} />
+          IA ({quantidadeBot})
+        </button>
+
+        <button
+          onClick={() => setFiltro("HUMANO")}
+          className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+            filtro === "HUMANO"
+              ? "bg-[#fff0ed] text-[#E8301F]"
+              : "bg-[#f0f2f5] text-[#54656f] hover:bg-[#e4e6e8]"
+          }`}
+        >
+          <Headset size={13} />
+          Humano ({quantidadeHumano})
+        </button>
+
+        <button
+          type="button"
           title="Filtros"
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f0f2f5] text-[#54656f] hover:bg-[#e4e6e8]"
         >
@@ -146,7 +209,6 @@ function ConversationList({
 
       <div className="border-b border-[#e9edef]" />
 
-      {/* Lista */}
       <div className="min-h-0 flex-1 overflow-y-auto">
 
         {loading && (
@@ -174,7 +236,7 @@ function ConversationList({
             </p>
 
             <p className="mt-1 text-xs text-[#667781]">
-              As conversas aparecerão aqui quando seus clientes enviarem mensagens.
+              Não existem conversas neste filtro.
             </p>
           </div>
         )}
@@ -184,10 +246,14 @@ function ConversationList({
           conversasFiltradas.map((conversation) => (
             <ConversationItem
               key={conversation.id}
-              name={String(conversation.identificadorCliente ?? "").split("@")[0]}
+              name={
+                String(conversation.identificadorCliente ?? "")
+                  .split("@")[0]
+              }
               message={conversation.status}
               time=""
               unread={0}
+              modoAtendimento={conversation.modoAtendimento || "BOT"}
               onClick={() => onSelecionarConversa?.(conversation)}
               selected={conversaSelecionada?.id === conversation.id}
             />

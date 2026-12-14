@@ -19,14 +19,20 @@ const API_URL = "http://localhost:8080";
 
 const personalizacaoInicial = {
     logoUrl: "",
-    corPrimaria: "#873713",
-    corSecundaria: "#F5EDE7",
-    corFundo: "#FAF9F7",
-    corTexto: "#321D15",
+
+    // Identidade visual Cabide
+    corPrimaria: "#E8301F",
+    corSecundaria: "#FFF0ED",
+    corFundo: "#FFFFFF",
+    corTexto: "#da0629",
+
+    // Banner da loja
     bannerUrl: "",
     bannerTitulo: "Vista seu estilo.",
     bannerDescricao: "Descubra peças que combinam com você.",
     bannerBotaoTexto: "Explorar agora",
+
+    // Arquivos
     logoArquivo: null,
     bannerArquivo: null,
     logoPreview: null,
@@ -173,7 +179,7 @@ export default function PersonalizacaoVitrine() {
                     <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
                         <div>
-                            <h1 className="text-2xl font-semibold text-[#A8320D]">
+                            <h1 className="text-2xl font-semibold text-[#E8301F]">
                                 Personalização da vitrine
                             </h1>
 
@@ -186,7 +192,7 @@ export default function PersonalizacaoVitrine() {
                             type="button"
                             disabled={salvando || carregando}
                             onClick={salvarPersonalizacao}
-                            className="flex items-center justify-center gap-2 rounded-xl bg-[#A8320D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#872609] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="flex items-center justify-center gap-2 rounded-xl bg-[#E8301F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#872609] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {salvando ? "Salvando..." : "Salvar alterações"}
                         </button>

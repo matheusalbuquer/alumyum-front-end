@@ -1,221 +1,184 @@
 
+import { useMemo, useState } from "react";
 import {
-    Building2,
-    Plus,
-    Layers3,
-    Tag,
-    FileText,
-    ChevronRight,
-    MoreHorizontal,
+    Store,
+    Search,
+    CheckCircle2,
+    Ban,
+    RefreshCw,
+    Eye,
 } from "lucide-react";
 
-import {
-    empresasRecentes,
-    acoesRapidas,
-} from "../data/data";
+export default function Listas({
+    lojas = [],
+    carregando = false,
+    atualizandoId = null,
+    onAlterarStatus,
+}) {
+    const [busca, setBusca] = useState("");
 
-const iconesAcoes = {
-    plus: Plus,
-    layers: Layers3,
-    tag: Tag,
-    file: FileText,
-};
+    const lojasFiltradas = useMemo(() => {
+        const termo = busca.toLowerCase().trim();
 
-export default function Listas() {
+        if (!termo) return lojas;
+
+        return lojas.filter((loja) =>
+            [
+                loja.nome,
+                loja.documento,
+                loja.slug,
+                loja.administradorNome,
+                loja.administradorEmail,
+            ].some((valor) =>
+                String(valor || "").toLowerCase().includes(termo)
+            )
+        );
+    }, [lojas, busca]);
+
     return (
-        <section className="grid grid-cols-1 gap-5 2xl:grid-cols-[1.55fr_1fr]">
-
-            {/* Empresas recentes */}
-            <article className="min-w-0 rounded-2xl border border-[#EEE5E5] bg-white p-5 shadow-sm">
-
-                <div className="mb-5 flex items-center justify-between gap-3">
-
-                    <h2 className="flex items-center gap-3 text-xl font-bold text-[#171313]">
-                        <Building2
-                            size={26}
-                            className="text-[#B90019]"
-                        />
-                        Empresas Recentes
+        <section className="overflow-hidden rounded-2xl border border-[#F0E5E2] bg-white shadow-sm">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#F0E5E2] p-5 md:flex-row md:items-center">
+                <div>
+                    <h2 className="flex items-center gap-2 text-lg font-bold text-[#3B0A12]">
+                        <Store className="text-[#E8301F]" size={22} />
+                        Lojas cadastradas
                     </h2>
 
-                    <button
-                        type="button"
-                        className="flex items-center gap-1 whitespace-nowrap text-sm font-bold text-[#B90019] transition hover:text-[#79000D]"
-                    >
-                        Ver todas
-                        <ChevronRight size={18} />
-                    </button>
-
+                    <p className="mt-1 text-sm text-gray-500">
+                        Gerencie as lojas que utilizam a Cabide.
+                    </p>
                 </div>
 
-                <div className="w-full overflow-x-auto">
+                <div className="relative w-full md:max-w-xs">
+                    <Search
+                        size={18}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    />
 
-                    <table className="w-full min-w-[700px] border-collapse text-left">
+                    <input
+                        type="text"
+                        value={busca}
+                        onChange={(e) => setBusca(e.target.value)}
+                        placeholder="Buscar loja ou administrador..."
+                        className="w-full rounded-xl border border-[#EDE5E5] py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-[#E8301F] focus:ring-2 focus:ring-[#E8301F]/10"
+                    />
+                </div>
+            </div>
 
-                        <thead>
-                            <tr className="bg-[#F4F3F4] text-sm text-[#211B1B]">
-                                <th className="rounded-l-lg px-3 py-3 font-bold">
-                                    Empresa
-                                </th>
+            <div className="overflow-x-auto">
+                <table className="w-full min-w-[750px] text-left">
+                    <thead className="bg-[#FFF7F5]">
+                        <tr className="text-xs uppercase tracking-wide text-gray-500">
+                            <th className="px-5 py-4">Loja</th>
+                            <th className="px-5 py-4">Administrador</th>
+                            <th className="px-5 py-4">Documento</th>
+                            <th className="px-5 py-4">Status</th>
+                            <th className="px-5 py-4 text-right">Ações</th>
+                        </tr>
+                    </thead>
 
-                                <th className="px-3 py-3 font-bold">
-                                    Plano
-                                </th>
-
-                                <th className="px-3 py-3 font-bold">
-                                    Status
-                                </th>
-
-                                <th className="px-3 py-3 font-bold">
-                                    Assinatura
-                                </th>
-
-                                <th className="px-3 py-3 font-bold">
-                                    MRR
-                                </th>
-
-                                <th className="rounded-r-lg px-3 py-3">
-                                </th>
+                    <tbody>
+                        {carregando ? (
+                            <tr>
+                                <td colSpan="5" className="py-12 text-center text-sm text-gray-500">
+                                    <RefreshCw className="mx-auto mb-2 animate-spin" />
+                                    Carregando lojas...
+                                </td>
                             </tr>
-                        </thead>
+                        ) : lojasFiltradas.length === 0 ? (
+                            <tr>
+                                <td colSpan="5" className="py-12 text-center text-sm text-gray-500">
+                                    {busca
+                                        ? "Nenhuma loja encontrada para essa busca."
+                                        : "Nenhuma loja cadastrada ainda."}
+                                </td>
+                            </tr>
+                        ) : (
+                            lojasFiltradas.map((loja) => {
+                                const atualizando = atualizandoId === loja.id;
 
-                        <tbody>
+                                return (
+                                    <tr
+                                        key={loja.id}
+                                        className="border-t border-[#F2EEEE] transition hover:bg-[#FFFAF9]"
+                                    >
+                                        <td className="px-5 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF0ED] text-[#E8301F]">
+                                                    <Store size={19} />
+                                                </div>
 
-                            {empresasRecentes.map((empresa) => (
-                                <tr
-                                    key={empresa.id}
-                                    className="border-b border-[#F0EEEE] transition hover:bg-[#FFF9F9]"
-                                >
+                                                <div>
+                                                    <p className="font-semibold text-[#3B0A12]">
+                                                        {loja.nome}
+                                                    </p>
 
-                                    {/* Empresa */}
-                                    <td className="px-3 py-3">
-                                        <div className="flex items-center gap-3">
-
-                                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#B90019] text-white">
-                                                <span className="text-2xl">♧</span>
+                                                    <p className="text-xs text-gray-500">
+                                                        {loja.slug || "Sem slug"}
+                                                    </p>
+                                                </div>
                                             </div>
+                                        </td>
 
-                                            <div>
-                                                <p className="text-sm font-bold text-[#171313]">
-                                                    {empresa.nome}
-                                                </p>
+                                        <td className="px-5 py-4">
+                                            <p className="text-sm font-medium text-gray-700">
+                                                {loja.administradorNome || "Não informado"}
+                                            </p>
 
-                                                <span className="text-xs text-gray-600">
-                                                    {empresa.dominio}
+                                            <p className="text-xs text-gray-500">
+                                                {loja.administradorEmail || "Sem administrador"}
+                                            </p>
+                                        </td>
+
+                                        <td className="px-5 py-4 text-sm text-gray-600">
+                                            {loja.documento || "Não informado"}
+                                        </td>
+
+                                        <td className="px-5 py-4">
+                                            {loja.ativa ? (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700">
+                                                    <CheckCircle2 size={14} />
+                                                    Ativa
                                                 </span>
-                                            </div>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">
+                                                    <Ban size={14} />
+                                                    Suspensa
+                                                </span>
+                                            )}
+                                        </td>
 
-                                        </div>
-                                    </td>
-
-                                    {/* Plano */}
-                                    <td className="px-3 py-3">
-                                        <span
-                                            className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-bold ${empresa.plano === "Básico"
-                                                ? "bg-[#FCE7E9] text-[#B90019]"
-                                                : empresa.plano === "Profissional"
-                                                    ? "bg-[#FCE7E9] text-[#B90019]"
-                                                    : "bg-[#B90019] text-white"
+                                        <td className="px-5 py-4 text-right">
+                                            <button
+                                                type="button"
+                                                disabled={atualizando}
+                                                onClick={() => onAlterarStatus(loja)}
+                                                className={`rounded-lg px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                    loja.ativa
+                                                        ? "bg-red-50 text-red-600 hover:bg-red-100"
+                                                        : "bg-green-50 text-green-700 hover:bg-green-100"
                                                 }`}
-                                        >
-                                            {empresa.plano}
-                                        </span>
-                                    </td>
+                                            >
+                                                {atualizando
+                                                    ? "Atualizando..."
+                                                    : loja.ativa
+                                                        ? "Suspender"
+                                                        : "Ativar"}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                );
+                            })
+                        )}
+                    </tbody>
+                </table>
+            </div>
 
-                                    {/* Status */}
-                                    <td className="px-3 py-3">
-                                        <span className="flex items-center gap-2 whitespace-nowrap text-sm font-medium text-[#159447]">
-                                            <span className="h-2.5 w-2.5 rounded-full bg-[#159447]" />
-                                            {empresa.status}
-                                        </span>
-                                    </td>
-
-                                    {/* Assinatura */}
-                                    <td className="whitespace-nowrap px-3 py-3 text-sm text-[#211B1B]">
-                                        {empresa.assinatura}
-                                    </td>
-
-                                    {/* MRR */}
-                                    <td className="whitespace-nowrap px-3 py-3 text-sm font-semibold text-[#211B1B]">
-                                        {empresa.mrr}
-                                    </td>
-
-                                    {/* Opções */}
-                                    <td className="px-3 py-3">
-                                        <button
-                                            type="button"
-                                            aria-label={`Opções de ${empresa.nome}`}
-                                            className="rounded-lg p-1 text-[#211B1B] transition hover:bg-gray-100"
-                                        >
-                                            <MoreHorizontal size={21} />
-                                        </button>
-                                    </td>
-
-                                </tr>
-                            ))}
-
-                        </tbody>
-                    </table>
-
-                </div>
-            </article>
-
-            {/* Ações rápidas */}
-            <article className="rounded-2xl border border-[#EEE5E5] bg-white p-5 shadow-sm">
-
-                <h2 className="mb-5 flex items-center gap-3 text-xl font-bold text-[#171313]">
-                    <span className="text-[#B90019]">
-                        <svg
-                            width="27"
-                            height="27"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="M13 2 3 14h8l-1 8 11-13h-8l1-7Z" />
-                        </svg>
-                    </span>
-                    Ações Rápidas
-                </h2>
-
-                <div className="space-y-2">
-
-                    {acoesRapidas.map((acao) => {
-                        const Icon = iconesAcoes[acao.icone];
-
-                        return (
-                            <button
-                                key={acao.id}
-                                type="button"
-                                className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#EDE5E5] px-4 py-3 text-left transition hover:border-[#B90019] hover:bg-[#FFF5F5]"
-                            >
-
-                                <span className="flex items-center gap-4">
-                                    <Icon
-                                        size={22}
-                                        className="shrink-0 text-[#B90019]"
-                                    />
-
-                                    <span className="text-sm font-medium text-[#211B1B]">
-                                        {acao.titulo}
-                                    </span>
-                                </span>
-
-                                <ChevronRight
-                                    size={20}
-                                    className="shrink-0 text-[#B90019]"
-                                />
-
-                            </button>
-                        );
-                    })}
-
-                </div>
-            </article>
-
+            <div className="border-t border-[#F0E5E2] px-5 py-4">
+                <p className="text-xs text-gray-500">
+                    Exibindo {lojasFiltradas.length} de {lojas.length} lojas.
+                </p>
+            </div>
         </section>
     );
 }

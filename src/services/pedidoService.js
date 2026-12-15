@@ -36,3 +36,13 @@ export async function listarPedidos({
 
     return response.json();
 }
+
+export async function obterDashboard() {
+    const response = await api("/api/dashboard");
+
+    if (!response.ok) {
+        throw new Error("Não foi possível carregar os dados do Dashboard.");
+    }
+
+    return response.json();
+}

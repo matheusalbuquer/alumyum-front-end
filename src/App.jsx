@@ -22,7 +22,10 @@ import PersonalizacaoVitrine from "./pages/personalizacao/PersonalizacaoVitrine"
 import Payments from "./pages/payments/Payments";
 
 // Super Admin
-import DashboardSuperAdmin from "./superadmfront/pages/SuperAdm";
+import DashboardSuperAdmin from "./superadmfront/pages/SuperAdmin";
+
+import LojasSuperAdmin from "./superadmfront/pages/LojasSuperAdmin";
+
 
 // Vitrine
 import Home from "./storyfront/pages/vitrine/Home";
@@ -60,11 +63,15 @@ function App() {
                     <Route path="/personalizacao/vitrine" element={<PersonalizacaoVitrine />}/>
 
                     {/* Super Admin */}
-                    <Route
-                        path="/superadmin"
-                        element={<DashboardSuperAdmin />}
-                    />
+                        <Route
+                            path="/superadmin"
+                            element={<DashboardSuperAdmin />}
+                        />
 
+                        <Route
+                            path="/superadmin/lojas"
+                            element={<LojasSuperAdmin />}
+                        />
 
 
                     {/* Vitrine e carrinho */}

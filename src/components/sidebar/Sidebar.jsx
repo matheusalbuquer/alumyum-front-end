@@ -123,7 +123,6 @@ function Sidebar() {
                             font-['Fira_Code']
                             text-xl font-bold text-temp-1
                         ">
-              Cabide
             </h1>
           )}
           <img src={Logo}

@@ -1,12 +1,10 @@
+
 import { api } from "./api";
 
 export async function login(email, senha) {
     const response = await api("/auth/login", {
         method: "POST",
-        body: JSON.stringify({
-            email,
-            senha
-        })
+        body: JSON.stringify({ email, senha }),
     });
 
     if (!response.ok) {
@@ -14,8 +12,10 @@ export async function login(email, senha) {
     }
 
     const data = await response.json();
-    console.log("RESPOSTA DO LOGIN:", data);
 
+    if (!data.token || !data.role) {
+        throw new Error("Resposta de login inválida.");
+    }
 
     localStorage.setItem("token", data.token);
 

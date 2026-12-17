@@ -30,13 +30,26 @@ function adaptarProduto(produto) {
     };
 }
 
-export async function listarProdutosVitrine(slug) {
+
+export async function listarProdutosVitrine(
+    slug,
+    pagina = 0,
+    tamanho = 12,
+    busca = ""
+) {
+    const params = new URLSearchParams({
+        page: String(pagina),
+        size: String(tamanho),
+        sort: "nome,asc",
+    });
+
+    if (busca.trim()) {
+        params.set("busca", busca.trim());
+    }
 
     const response = await api(
-        `/api/publico/lojas/${encodeURIComponent(slug)}/produtos?page=0&size=100`,
-        {
-            method: "GET"
-        }
+        `/api/publico/lojas/${encodeURIComponent(slug)}/produtos?${params.toString()}`,
+        { method: "GET" }
     );
 
     if (!response.ok) {
@@ -48,11 +61,18 @@ export async function listarProdutosVitrine(slug) {
     const dados = await response.json();
 
     if (Array.isArray(dados)) {
-        return dados.map(adaptarProduto);
+        return {
+            content: dados.map(adaptarProduto),
+            totalPages: 1,
+            totalElements: dados.length,
+            number: 0,
+            first: true,
+            last: true,
+        };
     }
 
     return {
         ...dados,
-        content: (dados.content || []).map(adaptarProduto)
+        content: (dados.content || []).map(adaptarProduto),
     };
 }

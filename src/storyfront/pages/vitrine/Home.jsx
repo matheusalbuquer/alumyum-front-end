@@ -27,7 +27,9 @@ const personalizacaoPadrao = {
     bannerDescricao: "Descubra peças que combinam com você.",
     bannerBotaoTexto: "Comprar",
 };
+
 const API_URL = "http://localhost:8080";
+const ITENS_POR_PAGINA = 12;
 
 function normalizarUrl(url) {
     if (!url) return "";
@@ -43,6 +45,7 @@ export default function Home() {
     const { slug } = useParams();
 
     const [produtos, setProdutos] = useState([]);
+    const [totalPaginas, setTotalPaginas] = useState(0);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState(null);
 
@@ -57,53 +60,56 @@ export default function Home() {
         setPesquisa,
         categoriaAtiva,
         setCategoriaAtiva,
-        tamanhoAtivo,
-        setTamanhoAtivo,
-        precoMaximo,
-        setPrecoMaximo,
-        somenteEstoque,
-        setSomenteEstoque,
-        ordenacao,
-        setOrdenacao,
         favoritos,
         paginaAtual,
         setPaginaAtual,
-        totalPaginas,
-        produtosPagina,
+        ordenacao,
+        setOrdenacao,
         alternarFavorito,
-        limparFiltros,
-    } = useProdutos(produtos);
+    } = useProdutos();
 
-    // Carregar produtos da loja
     useEffect(() => {
+        let ativo = true;
+
         async function carregarProdutos() {
             try {
                 setCarregando(true);
                 setErro(null);
 
-                const dados = await listarProdutosVitrine(slug);
-
-                setProdutos(
-                    Array.isArray(dados)
-                        ? dados
-                        : Array.isArray(dados?.content)
-                            ? dados.content
-                            : []
+                const dados = await listarProdutosVitrine(
+                    slug,
+                    paginaAtual - 1,
+                    ITENS_POR_PAGINA,
+                    pesquisa
                 );
+
+                if (!ativo) return;
+
+                setProdutos(dados.content || []);
+                setTotalPaginas(dados.totalPages || 0);
             } catch (error) {
+                if (!ativo) return;
+
                 console.error("Erro ao carregar produtos:", error);
                 setErro("Não foi possível carregar os produtos.");
+                setProdutos([]);
+                setTotalPaginas(0);
             } finally {
-                setCarregando(false);
+                if (ativo) {
+                    setCarregando(false);
+                }
             }
         }
 
         if (slug) {
             carregarProdutos();
         }
-    }, [slug]);
 
-    // Carregar personalização da loja
+        return () => {
+            ativo = false;
+        };
+    }, [slug, paginaAtual, pesquisa]);
+
     useEffect(() => {
         async function carregarPersonalizacao() {
             try {
@@ -115,12 +121,8 @@ export default function Home() {
                     logoUrl: normalizarUrl(dados.logoUrl),
                     bannerUrl: normalizarUrl(dados.bannerUrl),
                 });
-                            } catch (error) {
-                console.error(
-                    "Erro ao carregar personalização:",
-                    error
-                );
-
+            } catch (error) {
+                console.error("Erro ao carregar personalização:", error);
                 setPersonalizacao(personalizacaoPadrao);
             }
         }
@@ -130,7 +132,6 @@ export default function Home() {
         }
     }, [slug]);
 
-    // Cores personalizadas da loja
     const estilosVitrine = {
         "--cor-primaria": personalizacao.corPrimaria,
         "--cor-secundaria": personalizacao.corSecundaria,
@@ -143,18 +144,14 @@ export default function Home() {
             style={estilosVitrine}
             className="min-h-screen bg-[var(--cor-fundo)] text-[var(--cor-texto)]"
         >
-            {/* Cabeçalho da loja */}
             <Navbar personalizacao={personalizacao} />
 
-            {/* Banner principal */}
             <main className="w-full font-['Poppins']">
                 <Banner personalizacao={personalizacao} />
 
-                {/* Conteúdo da loja */}
                 <div className="mx-auto w-full max-w-[1280px] px-5 pb-12 pt-8 sm:px-8 lg:px-10">
 
-                    {/* Produtos em destaque */}
-                   <Cards
+                    <Cards
                         produtos={produtos}
                         carregando={carregando}
                         slug={slug}
@@ -163,7 +160,6 @@ export default function Home() {
                         personalizacao={personalizacao}
                     />
 
-                    {/* Busca e ordenação */}
                     <div className="mt-8">
                         <BarraBusca
                             pesquisa={pesquisa}
@@ -176,40 +172,41 @@ export default function Home() {
                         />
                     </div>
 
-                    
+                    {erro && (
+                        <p className="py-6 text-center text-red-600">
+                            {erro}
+                        </p>
+                    )}
 
-            {/* Catálogo */}
-            {erro && (
-                <p className="py-6 text-center text-red-600">
-                    {erro}
-                </p>
-            )}
+                    <section id="produtos" className="mt-8 w-full">
+                        <div className="min-w-0 w-full">
+                            {carregando ? (
+                                <p className="py-10 text-center text-gray-500">
+                                    Carregando produtos...
+                                </p>
+                            ) : (
+                                <ListaProdutos
+                                    produtos={produtos}
+                                    categoriaAtiva="Todas"
+                                    favoritos={favoritos}
+                                    alternarFavorito={alternarFavorito}
+                                    adicionarCarrinho={(produto) =>
+                                        adicionarAoCarrinho(produto, slug)
+                                    }
+                                    carrinho={itens}
+                                    personalizacao={personalizacao}
+                                />
+                            )}
 
-            <section id="produtos" className="mt-8 w-full">
-
-                <div className="min-w-0 w-full">
-                    <ListaProdutos
-                        produtos={produtosPagina}
-                        categoriaAtiva={categoriaAtiva}
-                        favoritos={favoritos}
-                        alternarFavorito={alternarFavorito}
-                        adicionarCarrinho={(produto) =>
-                            adicionarAoCarrinho(produto, slug)
-                        }
-                        carrinho={itens}
-                        personalizacao={personalizacao}
-                    />
-
-                    <PaginacaoProdutos
-                        paginaAtual={paginaAtual}
-                        totalPaginas={totalPaginas}
-                        setPaginaAtual={setPaginaAtual}
-                    />
-                </div>
-
-            </section>
-
-
+                            {!carregando && !erro && (
+                                <PaginacaoProdutos
+                                    paginaAtual={paginaAtual}
+                                    totalPaginas={totalPaginas}
+                                    setPaginaAtual={setPaginaAtual}
+                                />
+                            )}
+                        </div>
+                    </section>
                 </div>
             </main>
         </div>

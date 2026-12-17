@@ -1,62 +1,80 @@
-import Sidebar from '../../components/sidebar/Sidebar'
-import ReportsHeader from '../../components/reports/ReportsHeader'
-import ReportsCards from '../../components/reports/ReportsCards'
-import ReportsFilters from '../../components/reports/ReportsFilters'
-import ReportsCharts from '../../components/reports/ReportsCharts'
-import { reports } from "../../components/reports/data/reports"
-import Graficos from "../../components/reports/Graficos"
 
-import { useState, useMemo } from 'react'
+import { useState, useEffect } from "react";
+
+import Sidebar from "../../components/sidebar/Sidebar";
+import ReportsHeader from "../../components/reports/ReportsHeader";
+import ReportsCards from "../../components/reports/ReportsCards";
+import Graficos from "../../components/reports/Graficos";
+import AtividadesRecentes from "../../components/reports/AtividadesRecentes";
+
+import { buscarDashboard } from "../../services/dashboardService";
 
 export default function Reports() {
-    const [pesquisa, setPesquisa] = useState("");
-    const [periodo, setPeriodo] = useState("");
-    const [tipo, setTipo] = useState("");
+    const [dashboard, setDashboard] = useState(null);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
 
-    const relatoriosFiltrados = useMemo(() => {
-        return reports.filter((relatorio) => {
-            const termo = pesquisa.toLowerCase();
+    useEffect(() => {
+        async function carregarDashboard() {
+            try {
+                setCarregando(true);
+                setErro("");
 
-            const correspondePesquisa =
-                relatorio.nome.toLowerCase().includes(termo) ||
-                relatorio.descricao.toLowerCase().includes(termo);
+                const dados = await buscarDashboard();
+                setDashboard(dados);
+            } catch (error) {
+                console.error("Erro ao carregar relatórios:", error);
+                setErro(error.message);
+            } finally {
+                setCarregando(false);
+            }
+        }
 
-            const correspondePeriodo =
-                !periodo || relatorio.periodo === periodo;
+        carregarDashboard();
+    }, []);
 
-            const correspondeTipo =
-                !tipo || relatorio.tipo === tipo;
-
-            return (
-                correspondePesquisa &&
-                correspondePeriodo &&
-                correspondeTipo
-            );
-        });
-    }, [pesquisa, periodo, tipo]);
     function novoRelatorio() {
-        alert("Aqui você poderá abrir o formulário de novo relatório.");
+        alert("Funcionalidade de relatórios em desenvolvimento.");
     }
+
     return (
         <div className="flex h-screen bg-white">
             <Sidebar />
-            <main className="min-w-0 flex-1 px-5 py-18 md:py-6 lg:px-8 overflow-y-auto">
-                <div className='max-auto max-w-8xl space-y-6 sm:space-y-8'>
+
+            <main className="min-w-0 flex-1 overflow-y-auto px-5 py-18 md:py-6 lg:px-8">
+                <div className="mx-auto max-w-8xl space-y-6 sm:space-y-8">
+
                     <ReportsHeader onNovoRelatorio={novoRelatorio} />
-                    <ReportsCards />
-                    <Graficos />
-                    <ReportsFilters
-                        pesquisa={pesquisa}
-                        setPesquisa={setPesquisa}
-                        periodo={periodo}
-                        setPeriodo={setPeriodo}
-                        tipo={tipo}
-                        setTipo={setTipo} />
-                    <ReportsCharts
-                        relatorios={relatoriosFiltrados} />
+
+                    {erro && (
+                        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                            {erro}
+                        </div>
+                    )}
+
+                    <ReportsCards
+                        resumoFinanceiro={dashboard?.resumoFinanceiro}
+                        carregando={carregando}
+                    />
+
+                    <Graficos
+                        vendasPorPeriodo={
+                            dashboard?.vendasPorPeriodo ?? []
+                        }
+                        produtosMaisVendidos={
+                            dashboard?.produtosMaisVendidos ?? []
+                        }
+                    />
+
+                    <AtividadesRecentes
+                        atividades={
+                            dashboard?.atividadesRecentes ?? []
+                        }
+                        carregando={carregando}
+                    />
+
                 </div>
             </main>
-
         </div>
     );
 }

@@ -763,7 +763,7 @@ export default function OrdersList() {
 
     return (
         <>
-            <section className="space-y-6 font-['Poppins']">
+            <section className="space-y-7 font-['Poppins']">
 
                 {/* Resumo */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -860,7 +860,7 @@ export default function OrdersList() {
                     </div>
 
                     {/* Abas */}
-                    <div className="flex gap-2 overflow-x-auto border-b border-slate-200 pb-px">
+                    <div className="flex gap-1.5 overflow-x-auto rounded-xl bg-slate-50 p-1.5 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
                         {STATUS.map((item) => {
                             const ativo = statusFilter === item.value;
                             const quantidade = item.value
@@ -893,7 +893,7 @@ export default function OrdersList() {
 
                     {/* Busca */}
                     <div className="flex flex-col gap-3 lg:flex-row">
-                        <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-[#B83225] focus-within:ring-2 focus-within:ring-red-50">
+                        <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/60 px-4 transition focus-within:border-[#B83225] focus-within:bg-white focus-within:ring-4 focus-within:ring-red-50">
                             <Search size={19} className="shrink-0 text-slate-400" />
                             <input
                                 value={search}
@@ -919,7 +919,7 @@ export default function OrdersList() {
                 </div>
 
                 {/* Listagem */}
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_18px_rgba(15,23,42,0.035)]">
                     <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                         <div>
                             <h3 className="text-sm font-bold text-slate-800">
@@ -938,7 +938,7 @@ export default function OrdersList() {
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[900px] text-left">
                             <thead>
-                                <tr className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <tr className="bg-slate-50/80 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
                                     <th className="px-5 py-4">Pedido</th>
                                     <th className="px-5 py-4">Cliente</th>
                                     <th className="px-5 py-4">Origem</th>
@@ -998,7 +998,7 @@ export default function OrdersList() {
                                         <tr
                                             key={pedido.id}
                                             onClick={() => setSelectedOrder(pedido)}
-                                            className="group cursor-pointer transition hover:bg-red-50/40"
+                                            className="group cursor-pointer transition-colors hover:bg-[#B83225]/[0.035]"
                                         >
                                             <td className="px-5 py-4">
                                                 <p className="text-sm font-bold text-slate-800 transition group-hover:text-[#B83225]">

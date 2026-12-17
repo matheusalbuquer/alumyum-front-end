@@ -107,27 +107,29 @@ function Sidebar() {
 
         {/* Logo */}
         <div className={`
-                    mb-4 flex h-20 min-h-20 shrink-0
+                    mb-4 flex h-20 min-h-20 shrink-0 justify-center
                     items-center border-b border-[#EBC4B8]
                     transition-all duration-300
 
                     ${colapsada
             ? "justify-center px-2"
-            : "justify-start gap-2 px-6"
+            : " px-20"
           }
                 `}>
 
-          {!colapsada && (
-            <h1 className="
+          {/*{!colapsada && (
+           
+           
+           <h1 className="
                             whitespace-nowrap
                             font-['Fira_Code']
                             text-xl font-bold text-temp-1
                         ">
             </h1>
-          )}
+          )}*/}
           <img src={Logo}
             alt=""
-            className="w-auto h-6"
+            className="flex self-center  w-auto h-6"
             width={24}
             height={24} />
           {/*
